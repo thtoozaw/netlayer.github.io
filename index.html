@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HornbillMyanmar Academy | Interactive OSI & TCP/IP Model Explorer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Crisp Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.25s ease-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        'pulse-slow': {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.5' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for clean academic aesthetic */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.7);
+        }
+        .layer-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .layer-card:hover {
+            transform: translateY(-1px);
+        }
+
+        /* ========================================================= */
+        /* PACKET SIMULATION ANIMATION KEYFRAMES & CLASSES           */
+        /* ========================================================= */
+        @keyframes headerSnapIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.65) translateY(-14px);
+                filter: brightness(1.4);
+            }
+            65% {
+                opacity: 1;
+                transform: scale(1.06) translateY(0);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                filter: brightness(1);
+            }
+        }
+
+        @keyframes headerPeelOut {
+            0% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+            40% {
+                opacity: 0.9;
+                transform: scale(1.05) translateY(-6px);
+                box-shadow: 0 0 18px rgba(244, 63, 94, 0.6);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.75) translateY(-20px);
+            }
+        }
+
+        @keyframes bitStreamScroll {
+            0% {
+                transform: translateX(-25%);
+            }
+            100% {
+                transform: translateX(0%);
+            }
+        }
+
+        @keyframes signalPulseTravel {
+            0% {
+                left: 0%;
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+            15% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+            85% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+            100% {
+                left: 100%;
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+        }
+
+        @keyframes orbFloat {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                transform: translate(-50%, -54%) scale(1.06);
+            }
+        }
+
+        .header-snap-in {
+            animation: headerSnapIn 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .header-peel-out {
+            animation: headerPeelOut 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            pointer-events: none;
+        }
+
+        .bit-stream-track {
+            display: inline-block;
+            white-space: nowrap;
+            animation: bitStreamScroll 2.2s linear infinite;
+        }
+
+        .wire-signal-pulse {
+            position: absolute;
+            top: 50%;
+            animation: signalPulseTravel 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        #packetOrb {
+            transition: top 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        left 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.4s ease,
+                        box-shadow 0.4s ease;
+            animation: orbFloat 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 md:h-16 gap-3">
+                <!-- Brand Logo -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden shadow-md shadow-indigo-500/10 shrink-0">
+                            <img src="https://i.postimg.cc/vBNRbFBj/Untitled-design-(2).png"
+                                 onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\'fa-solid fa-feather-pointed text-indigo-600 dark:text-indigo-400 text-lg\'></i>';"
+                                 alt="HornbillMyanmar Academy Logo"
+                                 class="w-full h-full object-contain p-0.5">
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-lg tracking-tight leading-none text-slate-900 dark:text-white">HornbillMyanmar <span class="text-indigo-600 dark:text-indigo-400">Academy</span></h1>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Interactive OSI &amp; TCP/IP Architecture Lab</p>
+                        </div>
+                    </div>
+                    <!-- Mobile Theme Toggle -->
+                    <button id="themeToggleMobile" aria-label="Toggle Dark Mode" class="md:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                        <i class="fa-solid fa-moon dark:hidden"></i>
+                        <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+                    </button>
+                </div>
+
+                <!-- Navigation Mode Switcher -->
+                <nav class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl overflow-x-auto">
+                    <button onclick="switchTab('explore')" id="tab-explore" class="nav-tab flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm whitespace-nowrap">
+                        <i class="fa-solid fa-sitemap"></i>
+                        <span>Explore Stacks</span>
+                    </button>
+                    <button onclick="switchTab('structures')" id="tab-structures" class="nav-tab flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap">
+                        <i class="fa-solid fa-table-cells"></i>
+                        <span>Headers &amp; Media</span>
+                    </button>
+                    <button onclick="switchTab('concepts')" id="tab-concepts" class="nav-tab flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap">
+                        <i class="fa-solid fa-server"></i>
+                        <span>Network Concepts</span>
+                    </button>
+                    <button onclick="switchTab('simulator')" id="tab-simulator" class="nav-tab flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap">
+                        <i class="fa-solid fa-box-open"></i>
+                        <span>Packet Simulator</span>
+                    </button>
+                    <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-tab flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>Knowledge Check</span>
+                    </button>
+                </nav>
+
+                <!-- Desktop Right Controls -->
+                <div class="hidden md:flex items-center gap-3">
+                    <button id="themeToggleDesktop" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Toggle Light/Dark Theme">
+                        <i class="fa-solid fa-moon dark:hidden"></i>
+                        <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: INTERACTIVE OSI (7) & TCP/IP (5) STACK EXPLORER    -->
+        <!-- ========================================================= -->
+        <section id="view-explore" class="animate-fade-in space-y-6">
+            <!-- Top Control & Legend Bar -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i class="fa-solid fa-hand-pointer text-indigo-500"></i>
+                        <span>Click any layer in either model to inspect protocols, PDUs &amp; video tutorials</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                        Compare the <strong>7-Layer OSI Reference Model</strong> side-by-side with the <strong>5-Layer TCP/IP Model</strong>.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer bg-slate-100 dark:bg-slate-800 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium select-none">
+                        <input type="checkbox" id="autoMapToggle" checked onchange="toggleAutoMapping()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                        <span>Auto-Map Counterparts</span>
+                    </label>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60">
+                        <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                        Active Selection Highlighted
+                    </span>
+                </div>
+            </div>
+
+            <!-- Main Two-Column Grid: Left (Stacks) | Right (Layer Learning Panel) -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                <!-- Left Column: Side-by-Side Protocol Stacks (7 cols on xl) -->
+                <div class="xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+                    <div class="grid grid-cols-12 gap-2 sm:gap-4 pb-3 mb-3 border-b border-slate-200 dark:border-slate-800 text-center">
+                        <div class="col-span-6">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold uppercase tracking-wider">
+                                <i class="fa-solid fa-cubes"></i> OSI Model (7 Layers)
+                            </span>
+                        </div>
+                        <div class="col-span-1 flex items-center justify-center text-slate-400 text-xs font-bold">
+                            <i class="fa-solid fa-arrows-left-right"></i>
+                        </div>
+                        <div class="col-span-5">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold uppercase tracking-wider">
+                                <i class="fa-solid fa-network-wired"></i> TCP/IP (5 Layers)
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Aligned 7-Row Grid Mapping OSI 7 Layers to TCP/IP 5 Layers -->
+                    <div id="stacksGrid" class="grid grid-cols-12 gap-2 sm:gap-3 items-stretch">
+                        <!-- Injected dynamically via renderStacks() -->
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Layer Learning & YouTube Panel (5 cols on xl) -->
+                <div id="learningPanel" class="xl:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm sticky top-20">
+                    <!-- Injected dynamically via renderLearningPanel() -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 1.5: TCP/UDP HEADERS, ETHERNET FRAME & MEDIA LAB      -->
+        <!-- ========================================================= -->
+        <section id="view-structures" class="hidden animate-fade-in space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-200 dark:border-slate-800">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 mb-1">
+                            <i class="fa-solid fa-microchip"></i> Protocol Bit-Layouts &amp; Physical Media
+                        </span>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white">TCP/UDP, IPv4/IPv6 Headers, Ethernet Frame &amp; Media</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                            Click any header field or transmission medium below to inspect byte sizes, bit offsets, and real-world engineering details.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="https://www.youtube.com/results?search_query=TCP+vs+UDP+Header+and+Ethernet+Frame+Structure+explained" target="_blank" rel="noopener noreferrer"
+                           class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-brands fa-youtube"></i> Watch Video Guide
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Dynamic Container for TCP/UDP Headers, Ethernet Frame, and Bounded/Unbounded Media -->
+                <div id="structuresContent" class="space-y-8">
+                    <!-- Injected via renderStructuresLab() -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 1.75: NETWORK DEVICES, CASTING, DUPLEX & DOMAINS      -->
+        <!-- ========================================================= -->
+        <section id="view-concepts" class="hidden animate-fade-in space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-200 dark:border-slate-800">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 mb-1">
+                            <i class="fa-solid fa-network-wired"></i> Core Networking Foundations
+                        </span>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Network Devices, Casting Types, Duplex Modes &amp; Domains</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                            Explore how hardware devices map to OSI layers, how traffic is addressed, directional flow modes, and collision vs. broadcast boundaries.
+                        </p>
+                    </div>
+                    <a href="https://www.youtube.com/results?search_query=Network+Devices+Hub+Switch+Router+Collision+and+Broadcast+Domain+explained" target="_blank" rel="noopener noreferrer"
+                       class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5 shrink-0">
+                        <i class="fa-brands fa-youtube"></i> Watch Video Guide
+                    </a>
+                </div>
+
+                <div id="conceptsContent" class="space-y-8">
+                    <!-- Injected via renderConceptsLab() -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: ANIMATED PACKET ENCAPSULATION & DECAPSULATION LAB  -->
+        <!-- ========================================================= -->
+        <section id="view-simulator" class="hidden animate-fade-in space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+                <!-- Simulator Header & Controls -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-200 dark:border-slate-800">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 mb-1">
+                            <i class="fa-solid fa-wave-square"></i> Live Encapsulation &amp; Decapsulation Engine
+                        </span>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Animated Packet Journey Across the OSI Stack</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                            Watch headers wrap around your payload down Host A, travel as binary bits across the wire, and unwrap up Host B.
+                        </p>
+                    </div>
+
+                    <!-- Payload Input & Playback Controls -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 dark:border-slate-700">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-2">Payload:</span>
+                            <input type="text" id="simPayloadInput" value="GET /index.html" maxlength="24" oninput="updateSimPayload(this.value)" class="bg-transparent text-xs sm:text-sm font-mono font-semibold text-slate-900 dark:text-white w-32 sm:w-36 focus:outline-none">
+                        </div>
+                        <button id="simAutoBtn" onclick="toggleAutoPlay()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-play"></i> <span>Auto-Play</span>
+                        </button>
+                        <button id="simSpeedBtn" onclick="cycleSimSpeed()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-mono font-bold transition">
+                            1x
+                        </button>
+                        <button onclick="prevSimStep()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Previous Step">
+                            <i class="fa-solid fa-backward-step"></i>
+                        </button>
+                        <button onclick="nextSimStep()" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition" title="Next Step">
+                            <i class="fa-solid fa-forward-step"></i>
+                        </button>
+                        <button onclick="resetSimulator()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="Reset Simulation">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Visual Simulation Stage -->
+                <div id="simulatorStage" class="space-y-6">
+                    <!-- Injected dynamically via renderSimulator() -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: INTERACTIVE KNOWLEDGE CHECK QUIZ (50 QUESTIONS)    -->
+        <!-- ========================================================= -->
+        <section id="view-quiz" class="hidden animate-fade-in">
+            <div class="max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-200 dark:border-slate-800">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 mb-1">
+                            <i class="fa-solid fa-award"></i> Hornbill Myanmar Academy Assessment
+                        </span>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white">OSI &amp; TCP/IP 50-Question Certification Exam</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Score 70% (35/50) or higher to earn your official Completion Certificate.</p>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <div class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">
+                            Score: <span id="quizScore" class="text-indigo-600 dark:text-indigo-400 font-mono">0</span> / <span id="quizTotal" class="font-mono">50</span>
+                        </div>
+                        <button onclick="restartQuiz()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="Restart Quiz">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Student Name Input for Certificate -->
+                <div id="studentNameBar" class="mb-6 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/60 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-user-graduate text-indigo-600 dark:text-indigo-400"></i>
+                        <label for="studentNameInput" class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">Candidate Full Name (for Certificate):</label>
+                    </div>
+                    <input type="text" id="studentNameInput" placeholder="Enter your full name..." class="w-full sm:w-72 px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+
+                <!-- Quiz Question & Certificate Container -->
+                <div id="quizContainer">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 py-5 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+            <p>HornbillMyanmar Academy &mdash; Interactive Computer Networking Study Companion</p>
+            <div class="flex items-center gap-4">
+                <span><strong class="text-slate-700 dark:text-slate-300">PDU Flow:</strong> Data &rarr; Segment &rarr; Packet &rarr; Frame &rarr; Bits</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Data & Logic -->
+    <script>
+        // =========================================================================
+        // 1. OSI 7-LAYER & TCP/IP 5-LAYER DATASETS WITH YOUTUBE TUTORIAL LINKS
+        // =========================================================================
+        const osiLayers = [
+            {
+                num: 7,
+                name: 'Application Layer',
+                pdu: 'Data',
+                tcpipMap: 5,
+                badgeColor: 'bg-rose-500',
+                borderColor: 'border-rose-500',
+                softBg: 'bg-rose-50 dark:bg-rose-950/40',
+                textAccent: 'text-rose-600 dark:text-rose-400',
+                summary: 'Provides direct network services and APIs to end-user software applications such as web browsers, email clients, and file transfer tools.',
+                analogy: 'Like writing a letter in your native language and handing it to your personal assistant to mail.',
+                responsibilities: [
+                    'Identifies communication partners and checks resource availability',
+                    'Provides human-to-network interfaces (HTTP, DNS, SMTP, SSH)',
+                    'Authenticates user sessions at the application level'
+                ],
+                protocols: ['HTTP / HTTPS', 'DNS', 'DHCP', 'SMTP / IMAP', 'SSH', 'FTP'],
+                youtubeTitle: 'OSI Layer 7: Application Layer Explained',
+                youtubeQuery: 'OSI+Model+Layer+7+Application+Layer+explained+networking'
+            },
+            {
+                num: 6,
+                name: 'Presentation Layer',
+                pdu: 'Data',
+                tcpipMap: 5,
+                badgeColor: 'bg-orange-500',
+                borderColor: 'border-orange-500',
+                softBg: 'bg-orange-50 dark:bg-orange-950/40',
+                textAccent: 'text-orange-600 dark:text-orange-400',
+                summary: 'Acts as the network translator—handling character encoding, data compression, and cryptographic encryption/decryption (TLS/SSL).',
+                analogy: 'Like translating the letter into the recipient’s language, sealing it in a tamper-proof vault, and compressing bulky pages.',
+                responsibilities: [
+                    'Data syntax translation (ASCII, UTF-8, JSON, XML, JPEG, MP4)',
+                    'Encryption and decryption (TLS/SSL) for confidentiality',
+                    'Data compression (GZIP, Brotli) to reduce payload size'
+                ],
+                protocols: ['TLS / SSL', 'UTF-8 / ASCII', 'JPEG / PNG', 'GZIP', 'MIME'],
+                youtubeTitle: 'OSI Layer 6: Presentation Layer & Encryption',
+                youtubeQuery: 'OSI+Model+Layer+6+Presentation+Layer+TLS+encoding+explained'
+            },
+            {
+                num: 5,
+                name: 'Session Layer',
+                pdu: 'Data',
+                tcpipMap: 5,
+                badgeColor: 'bg-amber-500',
+                borderColor: 'border-amber-500',
+                softBg: 'bg-amber-50 dark:bg-amber-950/40',
+                textAccent: 'text-amber-600 dark:text-amber-400',
+                summary: 'Establishes, manages, synchronizes, and gracefully terminates communication sessions (dialogs) between local and remote applications.',
+                analogy: 'Like a phone operator opening a conference call, keeping track of whose turn it is to speak, and hanging up cleanly.',
+                responsibilities: [
+                    'Session establishment, maintenance, and teardown',
+                    'Dialog control (half-duplex vs. full-duplex coordination)',
+                    'Synchronization checkpoints for resuming interrupted transfers'
+                ],
+                protocols: ['NetBIOS', 'RPC', 'PPTP', 'SIP', 'SMB Sessions'],
+                youtubeTitle: 'OSI Layer 5: Session Layer Explained',
+                youtubeQuery: 'OSI+Model+Layer+5+Session+Layer+networking+explained'
+            },
+            {
+                num: 4,
+                name: 'Transport Layer',
+                pdu: 'Segment / Datagram',
+                tcpipMap: 4,
+                badgeColor: 'bg-emerald-500',
+                borderColor: 'border-emerald-500',
+                softBg: 'bg-emerald-50 dark:bg-emerald-950/40',
+                textAccent: 'text-emerald-600 dark:text-emerald-400',
+                summary: 'Delivers end-to-end communication between specific processes using port numbers, segmentation, flow control, and error recovery.',
+                analogy: 'Like numbering every page of a multi-box shipment and requiring signed delivery receipts (TCP) or fast courier drop-offs (UDP).',
+                responsibilities: [
+                    'Process-to-process multiplexing via 16-bit Port Numbers (0–65535)',
+                    'Segmentation of large data streams and reassembly at destination',
+                    'Connection-oriented reliability (TCP) or low-latency delivery (UDP)'
+                ],
+                protocols: ['TCP', 'UDP', 'QUIC', 'SCTP'],
+                youtubeTitle: 'OSI Layer 4: Transport Layer (TCP vs UDP)',
+                youtubeQuery: 'Transport+Layer+TCP+vs+UDP+3+way+handshake+explained'
+            },
+            {
+                num: 3,
+                name: 'Network Layer',
+                pdu: 'Packet',
+                tcpipMap: 3,
+                badgeColor: 'bg-cyan-500',
+                borderColor: 'border-cyan-500',
+                softBg: 'bg-cyan-50 dark:bg-cyan-950/40',
+                textAccent: 'text-cyan-600 dark:text-cyan-400',
+                summary: 'Provides logical addressing (IPv4/IPv6) and determines the optimal path (routing) to forward packets across interconnected networks.',
+                analogy: 'Like the postal ZIP code and country routing system that guides mail across cities and sorting hubs.',
+                responsibilities: [
+                    'Logical host addressing (IPv4 32-bit and IPv6 128-bit)',
+                    'Best-path selection and packet forwarding via Routers',
+                    'Packet fragmentation and Time-To-Live (TTL) loop prevention'
+                ],
+                protocols: ['IPv4', 'IPv6', 'ICMP', 'OSPF', 'BGP', 'IPsec'],
+                youtubeTitle: 'OSI Layer 3: Network Layer, IP & Routing',
+                youtubeQuery: 'Network+Layer+IP+Addressing+and+Routing+explained'
+            },
+            {
+                num: 2,
+                name: 'Data Link Layer',
+                pdu: 'Frame',
+                tcpipMap: 2,
+                badgeColor: 'bg-indigo-500',
+                borderColor: 'border-indigo-500',
+                softBg: 'bg-indigo-50 dark:bg-indigo-950/40',
+                textAccent: 'text-indigo-600 dark:text-indigo-400',
+                summary: 'Transfers frames node-to-node across a single physical link using 48-bit hardware MAC addresses and detects transmission errors via CRC.',
+                analogy: 'Like a local delivery truck reading the exact street house number on a single neighborhood block.',
+                responsibilities: [
+                    'Physical hardware addressing (48-bit MAC addresses)',
+                    'Framing packets with Header and FCS (CRC error-check) trailer',
+                    'Media Access Control (CSMA/CD, CSMA/CA) and LAN Switching'
+                ],
+                protocols: ['Ethernet (802.3)', 'Wi-Fi (802.11)', 'ARP', 'VLAN (802.1Q)', 'PPP'],
+                youtubeTitle: 'OSI Layer 2: Data Link Layer, MAC & Switches',
+                youtubeQuery: 'Data+Link+Layer+MAC+Address+Ethernet+Frames+explained'
+            },
+            {
+                num: 1,
+                name: 'Physical Layer',
+                pdu: 'Bits (1s & 0s)',
+                tcpipMap: 1,
+                badgeColor: 'bg-violet-500',
+                borderColor: 'border-violet-500',
+                softBg: 'bg-violet-50 dark:bg-violet-950/40',
+                textAccent: 'text-violet-600 dark:text-violet-400',
+                summary: 'Transmits raw binary bits (1s and 0s) as electrical voltages, light pulses, or radio waves over physical network media.',
+                analogy: 'Like the physical asphalt highways, copper wires, fiber-optic glass cables, and radio airwaves.',
+                responsibilities: [
+                    'Bit-level encoding into electrical, optical, or RF signals',
+                    'Defines cables, connectors (RJ45, LC), pinouts, and bit rates',
+                    'Signal regeneration via Repeaters and Layer 1 Hubs'
+                ],
+                protocols: ['1000BASE-T Copper', 'Fiber Optics', 'RF / Bluetooth', 'DSL', 'USB'],
+                youtubeTitle: 'OSI Layer 1: Physical Layer, Cables & Signals',
+                youtubeQuery: 'Physical+Layer+OSI+Model+Cables+Fiber+Optics+explained'
+            }
+        ];
+
+        const tcpipLayers = [
+            {
+                num: 5,
+                name: 'Application Layer',
+                osiSpan: [7, 6, 5],
+                pdu: 'Data',
+                badgeColor: 'bg-rose-600',
+                borderColor: 'border-rose-500',
+                softBg: 'bg-rose-50 dark:bg-rose-950/40',
+                textAccent: 'text-rose-600 dark:text-rose-400',
+                summary: 'Combines OSI Layers 7, 6, and 5 into a single layer handling user protocols, data formatting, TLS encryption, and session dialogs.',
+                analogy: 'All-in-one executive suite that writes, translates, encrypts, and manages the conversation for your app.',
+                responsibilities: [
+                    'Provides high-level protocols (HTTP/3, DNS, DHCP, SMTP, SSH)',
+                    'Handles TLS encryption, compression, and character encoding',
+                    'Manages application session state and API payloads'
+                ],
+                protocols: ['HTTP/HTTPS', 'DNS', 'TLS 1.3', 'DHCP', 'SSH', 'SMTP'],
+                youtubeTitle: 'TCP/IP 5-Layer Model: Application Layer',
+                youtubeQuery: 'TCP+IP+5+Layer+Model+Application+Layer+explained'
+            },
+            {
+                num: 4,
+                name: 'Transport Layer',
+                osiSpan: [4],
+                pdu: 'Segment / Datagram',
+                badgeColor: 'bg-emerald-600',
+                borderColor: 'border-emerald-500',
+                softBg: 'bg-emerald-50 dark:bg-emerald-950/40',
+                textAccent: 'text-emerald-600 dark:text-emerald-400',
+                summary: 'Maps 1-to-1 with OSI Layer 4. Manages host-to-host process delivery via TCP/UDP ports, flow control, and congestion avoidance.',
+                analogy: 'Traffic controller directing packets to the exact application port number on your device.',
+                responsibilities: [
+                    'Port-based multiplexing and demultiplexing',
+                    'Reliable byte-stream delivery (TCP) vs. fast datagrams (UDP)',
+                    'Congestion control and sliding-window flow control'
+                ],
+                protocols: ['TCP', 'UDP', 'QUIC'],
+                youtubeTitle: 'TCP/IP Model: Transport Layer Deep Dive',
+                youtubeQuery: 'TCP+IP+Transport+Layer+TCP+UDP+Ports+explained'
+            },
+            {
+                num: 3,
+                name: 'Network Layer',
+                osiSpan: [3],
+                pdu: 'Packet',
+                badgeColor: 'bg-cyan-600',
+                borderColor: 'border-cyan-500',
+                softBg: 'bg-cyan-50 dark:bg-cyan-950/40',
+                textAccent: 'text-cyan-600 dark:text-cyan-400',
+                summary: 'Maps 1-to-1 with OSI Layer 3 (also called the Internet Layer). Routes IP packets across global networks using IPv4/IPv6.',
+                analogy: 'Global GPS navigation routing IP packets across autonomous networks worldwide.',
+                responsibilities: [
+                    'Logical IP addressing and subnetting (CIDR)',
+                    'Dynamic routing across routers (OSPF, BGP)',
+                    'Network diagnostics and error reporting (ICMP)'
+                ],
+                protocols: ['IPv4', 'IPv6', 'ICMP', 'BGP', 'OSPF'],
+                youtubeTitle: 'TCP/IP Model: Network (Internet) Layer Explained',
+                youtubeQuery: 'TCP+IP+Network+Layer+IPv4+IPv6+Routing+explained'
+            },
+            {
+                num: 2,
+                name: 'Data Link Layer',
+                osiSpan: [2],
+                pdu: 'Frame',
+                badgeColor: 'bg-indigo-600',
+                borderColor: 'border-indigo-500',
+                softBg: 'bg-indigo-50 dark:bg-indigo-950/40',
+                textAccent: 'text-indigo-600 dark:text-indigo-400',
+                summary: 'Maps 1-to-1 with OSI Layer 2. Moves frames between adjacent network interfaces on the same local link using MAC addresses.',
+                analogy: 'Local courier moving frames from your NIC to the next-hop switch or router interface.',
+                responsibilities: [
+                    'MAC hardware addressing and ARP resolution',
+                    'Ethernet / Wi-Fi framing and CRC error detection',
+                    'Switch forwarding and VLAN isolation'
+                ],
+                protocols: ['Ethernet', 'Wi-Fi (802.11)', 'ARP', 'VLAN'],
+                youtubeTitle: 'TCP/IP 5-Layer Model: Data Link Layer',
+                youtubeQuery: 'TCP+IP+5+Layer+Model+Data+Link+Layer+MAC+ARP'
+            },
+            {
+                num: 1,
+                name: 'Physical Layer',
+                osiSpan: [1],
+                pdu: 'Bits (1s & 0s)',
+                badgeColor: 'bg-violet-600',
+                borderColor: 'border-violet-500',
+                softBg: 'bg-violet-50 dark:bg-violet-950/40',
+                textAccent: 'text-violet-600 dark:text-violet-400',
+                summary: 'Maps 1-to-1 with OSI Layer 1. Converts binary frames into physical electrical, optical, or wireless signals across hardware media.',
+                analogy: 'The physical cables, fiber glass, and wireless antennas carrying raw 1s and 0s.',
+                responsibilities: [
+                    'Modulation and line coding of binary bits',
+                    'Physical connectors, transceivers, and cabling standards',
+                    'Bit synchronization across copper, fiber, and air'
+                ],
+                protocols: ['Ethernet PHY', 'Fiber Optic', '802.11 Radio'],
+                youtubeTitle: 'TCP/IP 5-Layer Model: Physical Layer',
+                youtubeQuery: 'TCP+IP+5+Layer+Model+Physical+Layer+Networking'
+            }
+        ];
+
+        // =========================================================================
+        // 2. EXPLORE STACKS STATE & INTERACTIVE RENDERING
+        // =========================================================================
+        let selectedModel = 'osi'; // 'osi' or 'tcpip'
+        let selectedLayerNum = 7;
+        let autoMapEnabled = true;
+
+        function toggleAutoMapping() {
+            autoMapEnabled = document.getElementById('autoMapToggle').checked;
+            renderStacks();
+        }
+
+        function selectOsiLayer(num) {
+            selectedModel = 'osi';
+            selectedLayerNum = num;
+            renderStacks();
+            renderLearningPanel();
+        }
+
+        function selectTcpipLayer(num) {
+            selectedModel = 'tcpip';
+            selectedLayerNum = num;
+            renderStacks();
+            renderLearningPanel();
+        }
+
+        function renderStacks() {
+            const grid = document.getElementById('stacksGrid');
+            if (!grid) return;
+
+            let activeOsiNums = [];
+            let activeTcpipNums = [];
+
+            if (selectedModel === 'osi') {
+                activeOsiNums = [selectedLayerNum];
+                const osiObj = osiLayers.find(l => l.num === selectedLayerNum);
+                if (autoMapEnabled && osiObj) {
+                    activeTcpipNums = [osiObj.tcpipMap];
+                }
+            } else {
+                activeTcpipNums = [selectedLayerNum];
+                const tcpObj = tcpipLayers.find(l => l.num === selectedLayerNum);
+                if (autoMapEnabled && tcpObj) {
+                    activeOsiNums = [...tcpObj.osiSpan];
+                }
+            }
+
+            // Build 7 aligned rows (Row 0 = OSI L7, Row 6 = OSI L1)
+            let html = '';
+            osiLayers.forEach((osi, idx) => {
+                const isOsiActive = activeOsiNums.includes(osi.num);
+                const isPrimaryOsi = selectedModel === 'osi' && selectedLayerNum === osi.num;
+
+                // OSI Layer Cell (6 cols)
+                html += `
+                    <button onclick="selectOsiLayer(${osi.num})"
+                        class="layer-card col-span-6 text-left p-2.5 sm:p-3 rounded-xl border-2 transition-all flex items-center justify-between gap-2 ${
+                            isOsiActive
+                                ? `${osi.borderColor} ${osi.softBg} shadow-sm ring-2 ring-indigo-500/20`
+                                : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700'
+                        }">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-lg ${osi.badgeColor} text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
+                                L${osi.num}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${osi.name.replace(' Layer', '')}</div>
+                                <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">PDU: ${osi.pdu}</div>
+                            </div>
+                        </div>
+                        ${isPrimaryOsi ? '<i class="fa-solid fa-circle-dot text-indigo-600 dark:text-indigo-400 text-xs shrink-0"></i>' : ''}
+                    </button>
+                `;
+
+                // Center Mapping Connector (1 col)
+                const isMappedRow = isOsiActive && activeTcpipNums.includes(osi.tcpipMap);
+                html += `
+                    <div class="col-span-1 flex items-center justify-center">
+                        <div class="w-full h-0.5 ${isMappedRow ? 'bg-indigo-500' : 'bg-slate-200 dark:bg-slate-800'} relative">
+                            ${isMappedRow ? '<span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-indigo-500"></span>' : ''}
+                        </div>
+                    </div>
+                `;
+
+                // TCP/IP 5-Layer Cell (5 cols): Row 0 spans 3 rows for TCP/IP Layer 5; Rows 3..6 are 1-to-1
+                if (idx === 0) {
+                    const tcp5 = tcpipLayers[0];
+                    const isTcp5Active = activeTcpipNums.includes(5);
+                    const isPrimaryTcp5 = selectedModel === 'tcpip' && selectedLayerNum === 5;
+                    html += `
+                        <button onclick="selectTcpipLayer(5)"
+                            class="layer-card col-span-5 row-span-3 text-left p-3 sm:p-4 rounded-xl border-2 transition-all flex flex-col justify-between ${
+                                isTcp5Active
+                                    ? `${tcp5.borderColor} ${tcp5.softBg} shadow-sm ring-2 ring-emerald-500/20`
+                                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700'
+                            }">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="w-7 h-7 rounded-lg ${tcp5.badgeColor} text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
+                                    L5
+                                </span>
+                                ${isPrimaryTcp5 ? '<i class="fa-solid fa-circle-dot text-emerald-600 dark:text-emerald-400 text-xs"></i>' : '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300">OSI 7–5</span>'}
+                            </div>
+                            <div class="my-2">
+                                <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Application</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">App + Presentation + Session</div>
+                            </div>
+                            <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400">PDU: ${tcp5.pdu}</div>
+                        </button>
+                    `;
+                } else if (idx >= 3) {
+                    const tcpObj = tcpipLayers.find(l => l.num === osi.num);
+                    const isTcpActive = activeTcpipNums.includes(tcpObj.num);
+                    const isPrimaryTcp = selectedModel === 'tcpip' && selectedLayerNum === tcpObj.num;
+                    html += `
+                        <button onclick="selectTcpipLayer(${tcpObj.num})"
+                            class="layer-card col-span-5 text-left p-2.5 sm:p-3 rounded-xl border-2 transition-all flex items-center justify-between gap-2 ${
+                                isTcpActive
+                                    ? `${tcpObj.borderColor} ${tcpObj.softBg} shadow-sm ring-2 ring-emerald-500/20`
+                                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700'
+                            }">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-7 h-7 rounded-lg ${tcpObj.badgeColor} text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
+                                    L${tcpObj.num}
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${tcpObj.name.replace(' Layer', '')}</div>
+                                    <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">PDU: ${tcpObj.pdu}</div>
+                                </div>
+                            </div>
+                            ${isPrimaryTcp ? '<i class="fa-solid fa-circle-dot text-emerald-600 dark:text-emerald-400 text-xs shrink-0"></i>' : ''}
+                        </button>
+                    `;
+                }
+            });
+
+            grid.innerHTML = html;
+        }
+
+        function renderLearningPanel() {
+            const panel = document.getElementById('learningPanel');
+            if (!panel) return;
+
+            const isOsi = selectedModel === 'osi';
+            const layer = isOsi
+                ? osiLayers.find(l => l.num === selectedLayerNum)
+                : tcpipLayers.find(l => l.num === selectedLayerNum);
+
+            if (!layer) return;
+
+            const modelLabel = isOsi ? 'OSI Reference Model' : 'TCP/IP 5-Layer Model';
+            const counterpartText = isOsi
+                ? `Maps to TCP/IP Layer ${layer.tcpipMap} (${tcpipLayers.find(t => t.num === layer.tcpipMap).name})`
+                : `Maps to OSI Layer${layer.osiSpan.length > 1 ? 's ' + layer.osiSpan.join(', ') : ' ' + layer.osiSpan[0]}`;
+
+            const youtubeUrl = `https://www.youtube.com/results?search_query=${layer.youtubeQuery}`;
+
+            panel.innerHTML = `
+                <div class="animate-fade-in space-y-5">
+                    <!-- Header Badges -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-10 h-10 rounded-xl ${layer.badgeColor} text-white font-mono font-extrabold text-sm flex items-center justify-center shadow-md">
+                                L${layer.num}
+                            </span>
+                            <div>
+                                <div class="text-[11px] font-bold uppercase tracking-wider ${layer.textAccent}">${modelLabel}</div>
+                                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-tight">${layer.name}</h3>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-mono font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                            PDU: ${layer.pdu}
+                        </span>
+                    </div>
+
+                    <!-- Cross-Model Mapping Pill -->
+                    <div class="px-3.5 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 text-xs font-semibold text-indigo-800 dark:text-indigo-300 flex items-center gap-2">
+                        <i class="fa-solid fa-link"></i>
+                        <span>${counterpartText}</span>
+                    </div>
+
+                    <!-- How It Works -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">How It Works</h4>
+                        <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                            ${layer.summary}
+                        </p>
+                    </div>
+
+                    <!-- Real-World Analogy -->
+                    <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50">
+                        <div class="text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5 mb-1">
+                            <i class="fa-solid fa-lightbulb"></i> Real-World Analogy
+                        </div>
+                        <p class="text-xs sm:text-sm text-amber-950/90 dark:text-amber-200/90 leading-relaxed">
+                            ${layer.analogy}
+                        </p>
+                    </div>
+
+                    <!-- Key Responsibilities -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Core Responsibilities</h4>
+                        <ul class="space-y-1.5">
+                            ${layer.responsibilities.map(item => `
+                                <li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                                    <i class="fa-solid fa-check text-emerald-500 mt-1 text-xs shrink-0"></i>
+                                    <span>${item}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+
+                    <!-- Protocols & Standards -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Key Protocols &amp; Technologies</h4>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${layer.protocols.map(proto => `
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono text-xs font-semibold border border-slate-200/80 dark:border-slate-700">
+                                    ${proto}
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    ${renderLayerDeepDiveWidget(layer.num)}
+
+                    <!-- Related YouTube Video Resource Card -->
+                    <a href="${youtubeUrl}" target="_blank" rel="noopener noreferrer"
+                       class="block p-4 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white shadow-md shadow-rose-500/20 transition group">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-xl shrink-0">
+                                    <i class="fa-brands fa-youtube"></i>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-wider font-bold text-rose-100">Watch Video Tutorial on YouTube</div>
+                                    <div class="text-sm font-bold leading-snug">${layer.youtubeTitle}</div>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-sm opacity-80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                        </div>
+                    </a>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 2B. TCP/UDP HEADERS, ETHERNET FRAME & BOUNDED/UNBOUNDED MEDIA DATA & UI
+        // =========================================================================
+        const tcpHeaderFields = [
+            { name: 'Source Port', bits: '16 bits', colSpan: 'col-span-6', color: 'bg-emerald-600', desc: 'Identifies the sending application socket (0–65535).' },
+            { name: 'Destination Port', bits: '16 bits', colSpan: 'col-span-6', color: 'bg-emerald-700', desc: 'Identifies the receiving service port (e.g., 443 for HTTPS, 22 for SSH).' },
+            { name: 'Sequence Number', bits: '32 bits', colSpan: 'col-span-12', color: 'bg-teal-600', desc: 'Tracks the byte offset of the first data octet in this segment for ordered reassembly.' },
+            { name: 'Acknowledgment Number', bits: '32 bits', colSpan: 'col-span-12', color: 'bg-cyan-600', desc: 'Contains the next sequence number the sender of the ACK expects to receive.' },
+            { name: 'Data Offset', bits: '4 bits', colSpan: 'col-span-3', color: 'bg-slate-600', desc: 'Specifies TCP header size in 32-bit words (min 5 words = 20 bytes).' },
+            { name: 'Reserved', bits: '3 bits', colSpan: 'col-span-2', color: 'bg-slate-500', desc: 'Reserved for future use; must be set to zero.' },
+            { name: 'Control Flags (URG, ACK, PSH, RST, SYN, FIN)', bits: '9 bits', colSpan: 'col-span-4', color: 'bg-amber-600', desc: 'State control bits: SYN (synchronize), ACK (acknowledge), FIN (finish), RST (reset), PSH (push), URG (urgent).' },
+            { name: 'Window Size', bits: '16 bits', colSpan: 'col-span-3', color: 'bg-indigo-600', desc: 'Flow control buffer size (in bytes) the receiver is currently willing to accept.' },
+            { name: 'TCP Checksum', bits: '16 bits', colSpan: 'col-span-6', color: 'bg-rose-600', desc: '16-bit error-checking field covering the TCP header, payload, and IP pseudo-header.' },
+            { name: 'Urgent Pointer', bits: '16 bits', colSpan: 'col-span-6', color: 'bg-purple-600', desc: 'Offset from sequence number indicating the end of urgent data when URG flag is set.' },
+            { name: 'Options & Padding (Optional)', bits: '0–320 bits', colSpan: 'col-span-12', color: 'bg-slate-700', desc: 'Optional parameters such as Maximum Segment Size (MSS), Window Scaling, and SACK.' }
+        ];
+
+        const udpHeaderFields = [
+            { name: 'Source Port', bits: '16 bits', colSpan: 'col-span-6', color: 'bg-sky-600', desc: 'Optional sending process port (set to 0 if no reply is needed).' },
+            { name: 'Destination Port', bits: '16 bits', colSpan: 'col-span-6', color: 'bg-sky-700', desc: 'Target application port on the destination host (e.g., 53 for DNS, 67/68 for DHCP).' },
+            { name: 'UDP Length', bits: '16 bits', colSpan: 'col-span-6', color: 'bg-blue-600', desc: 'Total length in bytes of the UDP header (8 bytes) plus encapsulated payload.' },
+            { name: 'UDP Checksum', bits: '16 bits', colSpan: 'col-span-6', color: 'bg-indigo-600', desc: 'Error-detection checksum over the pseudo-header, UDP header, and data.' }
+        ];
+
+        const ipv4HeaderFields = [
+            { name: 'Version (4)', bits: '4 bits', colSpan: 'col-span-2', color: 'bg-cyan-700', desc: 'Indicates IP protocol version (binary 0100 = 4).' },
+            { name: 'IHL', bits: '4 bits', colSpan: 'col-span-2', color: 'bg-cyan-600', desc: 'Internet Header Length in 32-bit words (min 5 = 20 bytes, max 15 = 60 bytes).' },
+            { name: 'DSCP / ECN', bits: '8 bits', colSpan: 'col-span-3', color: 'bg-teal-600', desc: 'Differentiated Services (QoS traffic priority) and Explicit Congestion Notification.' },
+            { name: 'Total Length', bits: '16 bits', colSpan: 'col-span-5', color: 'bg-sky-600', desc: 'Entire IPv4 packet size (header + payload) in bytes, up to 65,535 bytes.' },
+            { name: 'Identification', bits: '16 bits', colSpan: 'col-span-6', color: 'bg-blue-600', desc: 'Unique fragment group ID used by the receiver to reassemble fragmented IPv4 packets.' },
+            { name: 'Flags (DF/MF)', bits: '3 bits', colSpan: 'col-span-2', color: 'bg-amber-600', desc: 'Control flags: Reserved (0), DF (Don’t Fragment), and MF (More Fragments).' },
+            { name: 'Fragment Offset', bits: '13 bits', colSpan: 'col-span-4', color: 'bg-indigo-600', desc: 'Specifies where this fragment belongs in the original unfragmented IPv4 packet (in 8-byte blocks).' },
+            { name: 'Time To Live (TTL)', bits: '8 bits', colSpan: 'col-span-3', color: 'bg-rose-600', desc: 'Hop limit decremented by 1 at each router; packet is discarded at 0 to prevent infinite loops.' },
+            { name: 'Protocol', bits: '8 bits', colSpan: 'col-span-3', color: 'bg-emerald-600', desc: 'Identifies encapsulated Layer 4 payload (1 = ICMP, 6 = TCP, 17 = UDP).' },
+            { name: 'Header Checksum', bits: '16 bits', colSpan: 'col-span-6', color: 'bg-slate-600', desc: 'Error-checking sum of the IPv4 header only; recalculated at every router hop because TTL changes.' },
+            { name: 'Source IPv4 Address', bits: '32 bits', colSpan: 'col-span-12', color: 'bg-cyan-700', desc: '32-bit logical IPv4 address of the sending host (e.g., 192.168.1.10).' },
+            { name: 'Destination IPv4 Address', bits: '32 bits', colSpan: 'col-span-12', color: 'bg-cyan-800', desc: '32-bit logical IPv4 address of the intended recipient (e.g., 93.184.216.34).' },
+            { name: 'Options & Padding (Optional)', bits: '0–320 bits', colSpan: 'col-span-12', color: 'bg-slate-700', desc: 'Rarely used optional fields (Record Route, Timestamp); pads header to a 32-bit boundary.' }
+        ];
+
+        const ipv6HeaderFields = [
+            { name: 'Version (6)', bits: '4 bits', colSpan: 'col-span-2', color: 'bg-teal-700', desc: 'Indicates IP protocol version (binary 0110 = 6).' },
+            { name: 'Traffic Class', bits: '8 bits', colSpan: 'col-span-3', color: 'bg-teal-600', desc: 'Equivalent to IPv4 DSCP/ECN for Quality of Service (QoS) packet prioritization.' },
+            { name: 'Flow Label', bits: '20 bits', colSpan: 'col-span-7', color: 'bg-emerald-600', desc: 'Labels packets belonging to the same real-time flow so routers can forward them consistently without deep inspection.' },
+            { name: 'Payload Length', bits: '16 bits', colSpan: 'col-span-6', color: 'bg-cyan-600', desc: 'Length of the payload (extension headers + upper-layer PDU) in bytes following the fixed 40-byte header.' },
+            { name: 'Next Header', bits: '8 bits', colSpan: 'col-span-3', color: 'bg-indigo-600', desc: 'Identifies either the first IPv6 Extension Header or the Layer 4 protocol (6 = TCP, 17 = UDP, 58 = ICMPv6).' },
+            { name: 'Hop Limit', bits: '8 bits', colSpan: 'col-span-3', color: 'bg-rose-600', desc: 'Replaces IPv4 TTL; decremented by 1 at each router hop until reaching 0.' },
+            { name: 'Source IPv6 Address', bits: '128 bits (4 × 32-bit rows)', colSpan: 'col-span-12', color: 'bg-sky-700', desc: '128-bit hexadecimal address of the sender (e.g., 2001:0db8:85a3::8a2e:0370:7334).' },
+            { name: 'Destination IPv6 Address', bits: '128 bits (4 × 32-bit rows)', colSpan: 'col-span-12', color: 'bg-blue-800', desc: '128-bit hexadecimal address of the target host; supports Unicast, Multicast, and Anycast (no Broadcast).' }
+        ];
+
+        const ethernetFrameFields = [
+            { name: 'Preamble', bytes: '7 Bytes', color: 'bg-slate-600', desc: 'Alternating 1s and 0s (10101010...) used to synchronize receiver clock timing.' },
+            { name: 'SFD', bytes: '1 Byte', color: 'bg-slate-700', desc: 'Start Frame Delimiter (10101011) signaling that the next byte is the Destination MAC.' },
+            { name: 'Destination MAC', bytes: '6 Bytes', color: 'bg-indigo-600', desc: '48-bit physical hardware address of the next-hop NIC or broadcast (FF:FF:FF:FF:FF:FF).' },
+            { name: 'Source MAC', bytes: '6 Bytes', color: 'bg-violet-600', desc: '48-bit burned-in physical hardware address of the sending network interface.' },
+            { name: 'EtherType / Length', bytes: '2 Bytes', color: 'bg-cyan-600', desc: 'Identifies encapsulated Layer 3 protocol (0x0800 = IPv4, 0x86DD = IPv6, 0x0806 = ARP).' },
+            { name: 'Payload (Network Packet)', bytes: '46–1500 Bytes', color: 'bg-emerald-600', desc: 'Encapsulated Layer 3 IP packet. Padded to at least 46 bytes to meet 64-byte minimum frame size.' },
+            { name: 'FCS (CRC-32)', bytes: '4 Bytes', color: 'bg-rose-600', desc: 'Frame Check Sequence trailer containing a 32-bit CRC hash to detect bit errors.' }
+        ];
+
+        const mediaTypes = {
+            bounded: [
+                {
+                    name: 'Twisted-Pair Copper (UTP / STP)',
+                    icon: 'fa-ethernet',
+                    signal: 'Electrical Voltage Pulses',
+                    bandwidth: '100 Mbps – 10 Gbps (Cat5e / Cat6 / Cat6a)',
+                    distance: 'Up to 100 meters',
+                    pros: 'Inexpensive, flexible, easy RJ45 termination, supports Power over Ethernet (PoE).',
+                    cons: 'Susceptible to Electromagnetic Interference (EMI) and signal attenuation beyond 100m.'
+                },
+                {
+                    name: 'Coaxial Cable',
+                    icon: 'fa-circle-dot',
+                    signal: 'Electrical RF Signals',
+                    bandwidth: '10 Mbps – 10 Gbps (DOCSIS)',
+                    distance: '185m – 500m+',
+                    pros: 'Strong braided metallic shielding against EMI; widely used in cable broadband & CCTV.',
+                    cons: 'Bulkier, stiffer to install, and shares bandwidth across local cable nodes.'
+                },
+                {
+                    name: 'Fiber-Optic Cable (SMF & MMF)',
+                    icon: 'fa-bolt-lightning',
+                    signal: 'Modulated Light Pulses (LED / Laser)',
+                    bandwidth: '10 Gbps – 400+ Gbps',
+                    distance: '550m (Multi-Mode) to 100+ km (Single-Mode)',
+                    pros: 'Complete immunity to EMI, ultra-low attenuation, highest bandwidth & security.',
+                    cons: 'Higher transceiver cost and fragile glass core requiring precision LC/SC splicing.'
+                }
+            ],
+            unbounded: [
+                {
+                    name: 'Radio Waves (Wi-Fi 802.11, Bluetooth, 5G)',
+                    icon: 'fa-wifi',
+                    signal: 'Electromagnetic RF Waves (2.4 / 5 / 6 GHz)',
+                    bandwidth: '1 Mbps – 9.6+ Gbps (Wi-Fi 6/7)',
+                    distance: '10m (Bluetooth) to several km (Cellular)',
+                    pros: 'Omnidirectional mobility, penetrates walls, no physical cabling required.',
+                    cons: 'Shared air medium (CSMA/CA), co-channel interference, and security eavesdropping risk.'
+                },
+                {
+                    name: 'Terrestrial & Satellite Microwave',
+                    icon: 'fa-satellite-dish',
+                    signal: 'High-Frequency Directional Microwaves (1–300 GHz)',
+                    bandwidth: '100 Mbps – 10+ Gbps',
+                    distance: '30–50 km (Line-of-Sight) / Global (LEO/GEO)',
+                    pros: 'Connects remote mountains, islands, and transoceanic links without trenching fiber.',
+                    cons: 'Requires strict Line-of-Sight (LoS) and suffers from rain fade attenuation.'
+                },
+                {
+                    name: 'Infrared (IR) & Free-Space Optics',
+                    icon: 'fa-tower-broadcast',
+                    signal: 'Invisible Infrared Light Beams',
+                    bandwidth: '100 Kbps – 10 Gbps (FSO)',
+                    distance: '1m – 10m (Indoor) / up to 2 km (Outdoor FSO)',
+                    pros: 'Immune to RF radio interference; cannot pass through walls (inherent room privacy).',
+                    cons: 'Blocked completely by walls, fog, or physical obstacles.'
+                }
+            ]
+        };
+
+        let selectedStructureNote = 'Click any field in the TCP Header, UDP Header, or Ethernet Frame above to inspect its exact protocol role.';
+
+        function inspectStructureField(title, metric, desc) {
+            selectedStructureNote = `<strong class="text-indigo-600 dark:text-indigo-400">${title} (${metric}):</strong> ${desc}`;
+            const noteBox = document.getElementById('structureInspectorBanner');
+            if (noteBox) {
+                noteBox.innerHTML = `<i class="fa-solid fa-circle-info text-indigo-500 mr-2"></i>${selectedStructureNote}`;
+            }
+        }
+
+        function renderLayerDeepDiveWidget(layerNum) {
+            if (layerNum === 4) {
+                return `
+                    <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-emerald-900 dark:text-emerald-300"><i class="fa-solid fa-table-columns mr-1.5"></i>TCP (20B) vs. UDP (8B) Header Comparison</span>
+                            <button onclick="switchTab('structures')" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Open Bit-Layout &rarr;</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                            <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-slate-700">
+                                <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">TCP Header (20–60 Bytes)</div>
+                                <div class="text-slate-600 dark:text-slate-300">Src/Dst Port, Seq #, Ack #, Flags (SYN/ACK/FIN), Window, Checksum</div>
+                            </div>
+                            <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-slate-700">
+                                <div class="font-bold text-sky-700 dark:text-sky-400 mb-1">UDP Header (8 Bytes Fixed)</div>
+                                <div class="text-slate-600 dark:text-slate-300">Src Port (16b), Dst Port (16b), Length (16b), Checksum (16b)</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            if (layerNum === 3) {
+                return `
+                    <div class="p-3.5 rounded-xl bg-cyan-50/70 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-800/60 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-cyan-900 dark:text-cyan-300"><i class="fa-solid fa-globe mr-1.5"></i>IPv4 (32-bit) vs. IPv6 (128-bit) Headers</span>
+                            <button onclick="switchTab('structures')" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Open Bit-Layout &rarr;</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                            <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-cyan-200/80 dark:border-slate-700">
+                                <div class="font-bold text-cyan-700 dark:text-cyan-400 mb-1">IPv4 Header (20–60 Bytes)</div>
+                                <div class="text-slate-600 dark:text-slate-300">32-bit IPs, TTL, Header Checksum, Fragmentation, Broadcast</div>
+                            </div>
+                            <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-teal-200/80 dark:border-slate-700">
+                                <div class="font-bold text-teal-700 dark:text-teal-400 mb-1">IPv6 Header (40 Bytes Fixed)</div>
+                                <div class="text-slate-600 dark:text-slate-300">128-bit IPs, Flow Label, Hop Limit, No Header Checksum</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            if (layerNum === 2) {
+                return `
+                    <div class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-indigo-900 dark:text-indigo-300"><i class="fa-solid fa-layer-group mr-1.5"></i>Data Link Sublayers (LLC &amp; MAC) &amp; Ethernet Frame</span>
+                            <button onclick="switchTab('structures')" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Inspect Details &rarr;</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[11px]">
+                            <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200/80 dark:border-slate-700">
+                                <div class="font-bold text-indigo-700 dark:text-indigo-400">LLC Sublayer (IEEE 802.2)</div>
+                                <div class="text-slate-600 dark:text-slate-300">Upper sublayer; identifies L3 protocol (IPv4/IPv6/ARP), multiplexing &amp; flow control</div>
+                            </div>
+                            <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-violet-200/80 dark:border-slate-700">
+                                <div class="font-bold text-violet-700 dark:text-violet-400">MAC Sublayer (802.3 / 802.11)</div>
+                                <div class="text-slate-600 dark:text-slate-300">Lower sublayer; 48-bit MAC addressing, framing, FCS/CRC &amp; CSMA/CD or CSMA/CA</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1 text-[10px] font-mono text-white">
+                            <span class="px-1.5 py-1 rounded bg-slate-600">Preamble 7B</span>
+                            <span class="px-1.5 py-1 rounded bg-slate-700">SFD 1B</span>
+                            <span class="px-1.5 py-1 rounded bg-indigo-600">Dst MAC 6B</span>
+                            <span class="px-1.5 py-1 rounded bg-violet-600">Src MAC 6B</span>
+                            <span class="px-1.5 py-1 rounded bg-cyan-600">Type 2B</span>
+                            <span class="px-1.5 py-1 rounded bg-emerald-600">Data 46-1500B</span>
+                            <span class="px-1.5 py-1 rounded bg-rose-600">FCS 4B</span>
+                        </div>
+                    </div>
+                `;
+            }
+            if (layerNum === 1) {
+                return `
+                    <div class="p-3.5 rounded-xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800/60 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-violet-900 dark:text-violet-300"><i class="fa-solid fa-tower-broadcast mr-1.5"></i>Line Encoding &amp; Transmission Media</span>
+                            <button onclick="switchTab('structures')" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Open Waveform Lab &rarr;</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[11px]">
+                            <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-violet-200/80 dark:border-slate-700">
+                                <div class="font-bold text-violet-700 dark:text-violet-400">Line Coding Schemes</div>
+                                <div class="text-slate-600 dark:text-slate-300">NRZ-L, NRZI, Manchester (802.3), Differential Manchester</div>
+                            </div>
+                            <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-slate-700">
+                                <div class="font-bold text-amber-700 dark:text-amber-400">Bounded vs. Unbounded</div>
+                                <div class="text-slate-600 dark:text-slate-300">UTP/STP Copper, Coaxial, Fiber vs. RF, Microwave, IR</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            return '';
+        }
+
+        // =========================================================================
+        // 2C. STRUCTURES LAB RENDERER (HEADERS, ETHERNET/MAC/LLC, ENCODING & MEDIA)
+        // =========================================================================
+        let selectedEncodingScheme = 'manchester';
+        let encodingBitStream = '10110010';
+
+        const encodingSchemesInfo = {
+            manchester: {
+                name: 'Manchester Encoding (IEEE 802.3 Ethernet)',
+                rule: 'Bit 1 = Low-to-High transition at mid-bit | Bit 0 = High-to-Low transition at mid-bit',
+                pros: 'Self-clocking (guaranteed transition every bit period), zero DC component.'
+            },
+            diff_manchester: {
+                name: 'Differential Manchester (IEEE 802.5 Token Ring)',
+                rule: 'Always transitions at mid-bit for clock | Bit 0 = transition at start of bit | Bit 1 = no transition at start',
+                pros: 'Immune to wire polarity reversal and self-clocking.'
+            },
+            nrzl: {
+                name: 'NRZ-L (Non-Return-to-Zero Level)',
+                rule: 'Bit 1 = High voltage (+V) | Bit 0 = Low voltage (-V)',
+                pros: 'Simple logic, but long runs of 1s or 0s cause clock synchronization drift.'
+            },
+            nrzi: {
+                name: 'NRZI (Non-Return-to-Zero Inverted)',
+                rule: 'Bit 1 = Invert voltage level at start of bit | Bit 0 = No voltage transition',
+                pros: 'Used in USB & Fast Ethernet (with 4B/5B); resilient to polarity swaps.'
+            }
+        };
+
+        function setEncodingScheme(scheme) {
+            selectedEncodingScheme = scheme;
+            renderStructuresLab();
+        }
+
+        function updateEncodingBits(val) {
+            const cleaned = val.replace(/[^01]/g, '').slice(0, 12);
+            encodingBitStream = cleaned || '10110010';
+            renderStructuresLab();
+        }
+
+        function generateEncodingSvg(bits, scheme) {
+            const bitW = 54;
+            const padX = 24;
+            const totalW = padX * 2 + bits.length * bitW;
+            const highY = 26;
+            const midY = 58;
+            const lowY = 90;
+
+            let pathD = '';
+            let currentLevel = lowY; // tracks current Y for differential schemes
+            let gridLines = '';
+            let bitLabels = '';
+
+            for (let i = 0; i < bits.length; i++) {
+                const bit = bits[i];
+                const x0 = padX + i * bitW;
+                const xMid = x0 + bitW / 2;
+                const x1 = x0 + bitW;
+
+                gridLines += `<line x1="${x0}" y1="14" x2="${x0}" y2="104" stroke="#334155" stroke-dasharray="3 3" stroke-width="1"/>`;
+                gridLines += `<line x1="${xMid}" y1="18" x2="${xMid}" y2="100" stroke="#1e293b" stroke-dasharray="2 4" stroke-width="1"/>`;
+                bitLabels += `<text x="${xMid}" y="118" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="13" font-weight="bold" text-anchor="middle">${bit}</text>`;
+
+                if (scheme === 'manchester') {
+                    // IEEE 802.3: 0 = High->Low, 1 = Low->High
+                    const firstY = bit === '1' ? lowY : highY;
+                    const secondY = bit === '1' ? highY : lowY;
+                    if (i === 0) {
+                        pathD += `M ${x0} ${firstY} `;
+                    } else {
+                        pathD += `L ${x0} ${firstY} `;
+                    }
+                    pathD += `L ${xMid} ${firstY} L ${xMid} ${secondY} L ${x1} ${secondY} `;
+                } else if (scheme === 'diff_manchester') {
+                    // 0 = transition at start; 1 = no transition at start; always transition at mid
+                    if (i === 0) currentLevel = highY;
+                    if (bit === '0') {
+                        currentLevel = currentLevel === highY ? lowY : highY;
+                    }
+                    const firstY = currentLevel;
+                    const secondY = firstY === highY ? lowY : highY;
+                    if (i === 0) {
+                        pathD += `M ${x0} ${firstY} `;
+                    } else {
+                        pathD += `L ${x0} ${firstY} `;
+                    }
+                    pathD += `L ${xMid} ${firstY} L ${xMid} ${secondY} L ${x1} ${secondY} `;
+                    currentLevel = secondY;
+                } else if (scheme === 'nrzl') {
+                    const y = bit === '1' ? highY : lowY;
+                    if (i === 0) {
+                        pathD += `M ${x0} ${y} L ${x1} ${y} `;
+                    } else {
+                        pathD += `L ${x0} ${y} L ${x1} ${y} `;
+                    }
+                } else if (scheme === 'nrzi') {
+                    if (i === 0) currentLevel = lowY;
+                    if (bit === '1') {
+                        currentLevel = currentLevel === highY ? lowY : highY;
+                    }
+                    if (i === 0) {
+                        pathD += `M ${x0} ${currentLevel} L ${x1} ${currentLevel} `;
+                    } else {
+                        pathD += `L ${x0} ${currentLevel} L ${x1} ${currentLevel} `;
+                    }
+                }
+            }
+            gridLines += `<line x1="${padX + bits.length * bitW}" y1="14" x2="${padX + bits.length * bitW}" y2="104" stroke="#334155" stroke-dasharray="3 3" stroke-width="1"/>`;
+
+            return `
+                <svg viewBox="0 0 ${totalW} 128" class="w-full h-36 bg-slate-950 rounded-xl border border-slate-800">
+                    <!-- Voltage Reference Lines -->
+                    <line x1="12" y1="${midY}" x2="${totalW - 12}" y2="${midY}" stroke="#475569" stroke-width="1"/>
+                    <text x="8" y="${highY + 4}" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="9">+V</text>
+                    <text x="8" y="${midY + 3}" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">0V</text>
+                    <text x="8" y="${lowY + 4}" fill="#fb7185" font-family="JetBrains Mono, monospace" font-size="9">-V</text>
+                    ${gridLines}
+                    <path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    ${bitLabels}
+                </svg>
+            `;
+        }
+
+        function renderStructuresLab() {
+            const container = document.getElementById('structuresContent');
+            if (!container) return;
+            const encInfo = encodingSchemesInfo[selectedEncodingScheme];
+
+            container.innerHTML = `
+                <!-- Interactive Field Inspector Banner -->
+                <div id="structureInspectorBanner" class="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs sm:text-sm text-slate-800 dark:text-slate-200">
+                    <i class="fa-solid fa-circle-info text-indigo-500 mr-2"></i>${selectedStructureNote}
+                </div>
+
+                <!-- 1. LAYER 4: TCP & UDP HEADERS -->
+                <div class="bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-5">
+                    <div>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-600 text-white">Layer 4 &bull; Transport PDU Headers</span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-1">1. TCP Header (20–60 Bytes) vs. UDP Header (8 Bytes Fixed)</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- TCP Header (7 cols) -->
+                        <div class="lg:col-span-7 space-y-2">
+                            <div class="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+                                <span class="font-bold text-emerald-700 dark:text-emerald-400">TCP Segment Header (32-bit Words)</span>
+                                <span>Bit 0 &mdash;&mdash;&mdash;&mdash;&mdash; Bit 31</span>
+                            </div>
+                            <div class="grid grid-cols-12 gap-1.5">
+                                ${tcpHeaderFields.map(f => `
+                                    <button onclick="inspectStructureField('TCP: ${f.name}', '${f.bits}', '${f.desc.replace(/'/g, "\\'")}')"
+                                        class="${f.colSpan} ${f.color} hover:brightness-110 text-white p-2 rounded-lg text-center transition shadow-sm">
+                                        <div class="text-[11px] font-bold leading-tight truncate">${f.name}</div>
+                                        <div class="text-[9px] font-mono opacity-85">${f.bits}</div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- UDP Header (5 cols) -->
+                        <div class="lg:col-span-5 space-y-2">
+                            <div class="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+                                <span class="font-bold text-sky-700 dark:text-sky-400">UDP Datagram Header (8 Bytes)</span>
+                                <span>Bit 0 &mdash;&mdash;&mdash; Bit 31</span>
+                            </div>
+                            <div class="grid grid-cols-12 gap-1.5">
+                                ${udpHeaderFields.map(f => `
+                                    <button onclick="inspectStructureField('UDP: ${f.name}', '${f.bits}', '${f.desc.replace(/'/g, "\\'")}')"
+                                        class="${f.colSpan} ${f.color} hover:brightness-110 text-white p-2.5 rounded-lg text-center transition shadow-sm">
+                                        <div class="text-[11px] font-bold leading-tight">${f.name}</div>
+                                        <div class="text-[9px] font-mono opacity-85">${f.bits}</div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">
+                                <strong>Why UDP is faster:</strong> No 3-way handshake, no sequence tracking, and only 8 bytes of overhead—ideal for DNS, VoIP, live streaming, and QUIC.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. LAYER 3: IPv4 & IPv6 HEADERS -->
+                <div class="bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-5">
+                    <div>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-cyan-600 text-white">Layer 3 &bull; Network Packet Headers</span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-1">2. IPv4 Header (20–60 Bytes) vs. IPv6 Header (40 Bytes Fixed)</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- IPv4 Header -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+                                <span class="font-bold text-cyan-700 dark:text-cyan-400">IPv4 Header (32-bit Addressing)</span>
+                                <span>Bit 0 &mdash;&mdash;&mdash;&mdash; Bit 31</span>
+                            </div>
+                            <div class="grid grid-cols-12 gap-1.5">
+                                ${ipv4HeaderFields.map(f => `
+                                    <button onclick="inspectStructureField('IPv4: ${f.name}', '${f.bits}', '${f.desc.replace(/'/g, "\\'")}')"
+                                        class="${f.colSpan} ${f.color} hover:brightness-110 text-white p-2 rounded-lg text-center transition shadow-sm">
+                                        <div class="text-[11px] font-bold leading-tight truncate">${f.name}</div>
+                                        <div class="text-[9px] font-mono opacity-85">${f.bits}</div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- IPv6 Header -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+                                <span class="font-bold text-teal-700 dark:text-teal-400">IPv6 Header (128-bit Addressing)</span>
+                                <span>Bit 0 &mdash;&mdash;&mdash;&mdash; Bit 31</span>
+                            </div>
+                            <div class="grid grid-cols-12 gap-1.5">
+                                ${ipv6HeaderFields.map(f => `
+                                    <button onclick="inspectStructureField('IPv6: ${f.name}', '${f.bits}', '${f.desc.replace(/'/g, "\\'")}')"
+                                        class="${f.colSpan} ${f.color} hover:brightness-110 text-white p-2 rounded-lg text-center transition shadow-sm">
+                                        <div class="text-[11px] font-bold leading-tight truncate">${f.name}</div>
+                                        <div class="text-[9px] font-mono opacity-85">${f.bits}</div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">
+                                <strong>IPv6 Advancements:</strong> 3.4&times;10<sup>38</sup> addresses, simplified fixed 40-byte header, removed router header checksum recalculation, SLAAC autoconfiguration, and no broadcast traffic.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. LAYER 2: LLC & MAC SUBLAYERS + ETHERNET FRAME -->
+                <div class="bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-5">
+                    <div>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-indigo-600 text-white">Layer 2 &bull; Data Link Sublayers &amp; Framing</span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-1">3. IEEE 802 Sublayers (LLC &amp; MAC) and Ethernet II Frame</h3>
+                    </div>
+
+                    <!-- LLC vs MAC Sublayers -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border-l-4 border-indigo-600 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                            <div class="text-xs font-bold uppercase text-indigo-600 dark:text-indigo-400">Upper Sublayer &bull; IEEE 802.2</div>
+                            <h4 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">LLC (Logical Link Control)</h4>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Acts as the software interface between the Network Layer (Layer 3) and the MAC sublayer. Identifies which Layer 3 protocol (IPv4, IPv6, ARP) is encapsulated inside the frame (via DSAP/SSAP or EtherType) and provides optional flow/error control.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border-l-4 border-violet-600 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                            <div class="text-xs font-bold uppercase text-violet-600 dark:text-violet-400">Lower Sublayer &bull; IEEE 802.3 / 802.11</div>
+                            <h4 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">MAC (Media Access Control)</h4>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Controls hardware access to the physical medium (<strong>CSMA/CD</strong> for half-duplex Ethernet, <strong>CSMA/CA</strong> for Wi-Fi), appends 48-bit Source/Destination MAC addresses (24-bit OUI + 24-bit NIC ID), and calculates the 32-bit FCS CRC trailer.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Ethernet Frame Strip -->
+                    <div class="space-y-2">
+                        <div class="text-xs font-mono font-bold text-slate-600 dark:text-slate-300">IEEE 802.3 Ethernet Frame Structure (Click any field):</div>
+                        <div class="grid grid-cols-2 sm:grid-cols-7 gap-1.5">
+                            ${ethernetFrameFields.map(f => `
+                                <button onclick="inspectStructureField('Ethernet Frame: ${f.name}', '${f.bytes}', '${f.desc.replace(/'/g, "\\'")}')"
+                                    class="${f.color} hover:brightness-110 text-white p-2.5 rounded-xl text-center transition shadow-sm">
+                                    <div class="text-[11px] font-bold leading-tight">${f.name}</div>
+                                    <div class="text-[10px] font-mono opacity-85 mt-0.5">${f.bytes}</div>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. LAYER 1: PHYSICAL LAYER LINE ENCODING (MANCHESTER, NRZ, ETC.) -->
+                <div class="bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-violet-600 text-white">Layer 1 &bull; Digital Line Coding Oscilloscope</span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-1">4. Physical Layer Encoding Methods (Manchester Encoding &amp; NRZ)</h3>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-semibold text-slate-500">Binary Input:</span>
+                            <input type="text" value="${encodingBitStream}" maxlength="12" oninput="updateEncodingBits(this.value)"
+                                class="w-32 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-violet-500">
+                            <button onclick="updateEncodingBits('10110010')" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-[11px] font-mono font-bold">10110010</button>
+                            <button onclick="updateEncodingBits('11110000')" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-[11px] font-mono font-bold">11110000</button>
+                        </div>
+                    </div>
+
+                    <!-- Encoding Scheme Selector Pills -->
+                    <div class="flex flex-wrap gap-2">
+                        ${Object.entries(encodingSchemesInfo).map(([key, info]) => `
+                            <button onclick="setEncodingScheme('${key}')"
+                                class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                                    selectedEncodingScheme === key
+                                        ? 'bg-violet-600 text-white shadow-sm'
+                                        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-violet-400'
+                                }">
+                                ${info.name.split(' (')[0]}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Live SVG Digital Waveform -->
+                    ${generateEncodingSvg(encodingBitStream, selectedEncodingScheme)}
+
+                    <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
+                        <div class="font-bold text-violet-700 dark:text-violet-400">${encInfo.name}</div>
+                        <div class="text-slate-700 dark:text-slate-300"><strong>Encoding Rule:</strong> ${encInfo.rule}</div>
+                        <div class="text-slate-500 dark:text-slate-400"><strong>Engineering Benefit:</strong> ${encInfo.pros}</div>
+                    </div>
+                </div>
+
+                <!-- 5. LAYER 1: BOUNDED (GUIDED) vs. UNBOUNDED (UNGUIDED) MEDIA -->
+                <div class="bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+                    <div>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-600 text-white">Layer 1 &bull; Transmission Media</span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-1">5. Bounded (Guided) vs. Unbounded (Unguided) Media</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Bounded Media -->
+                        <div class="space-y-3">
+                            <h4 class="text-sm font-extrabold text-indigo-700 dark:text-indigo-400 flex items-center gap-2">
+                                <i class="fa-solid fa-plug"></i> Bounded (Guided) Media &mdash; Physical Cables
+                            </h4>
+                            ${mediaTypes.bounded.map(m => `
+                                <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white"><i class="fa-solid ${m.icon} text-indigo-500 mr-1.5"></i>${m.name}</span>
+                                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">${m.distance}</span>
+                                    </div>
+                                    <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Signal: ${m.signal} | Speed: ${m.bandwidth}</div>
+                                    <div class="text-xs text-emerald-700 dark:text-emerald-400"><strong>+ Pros:</strong> ${m.pros}</div>
+                                    <div class="text-xs text-rose-600 dark:text-rose-400"><strong>- Cons:</strong> ${m.cons}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <!-- Unbounded Media -->
+                        <div class="space-y-3">
+                            <h4 class="text-sm font-extrabold text-amber-700 dark:text-amber-400 flex items-center gap-2">
+                                <i class="fa-solid fa-tower-broadcast"></i> Unbounded (Unguided) Media &mdash; Wireless Spectrum
+                            </h4>
+                            ${mediaTypes.unbounded.map(m => `
+                                <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white"><i class="fa-solid ${m.icon} text-amber-500 mr-1.5"></i>${m.name}</span>
+                                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300">${m.distance}</span>
+                                    </div>
+                                    <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Signal: ${m.signal} | Speed: ${m.bandwidth}</div>
+                                    <div class="text-xs text-emerald-700 dark:text-emerald-400"><strong>+ Pros:</strong> ${m.pros}</div>
+                                    <div class="text-xs text-rose-600 dark:text-rose-400"><strong>- Cons:</strong> ${m.cons}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 2D. NETWORK DEVICES, UNICAST/MULTICAST/ANYCAST/BROADCAST, DUPLEX & DOMAINS
+        // =========================================================================
+        let activeCastMode = 'unicast';
+
+        const castModesData = {
+            unicast: {
+                title: 'Unicast (One-to-One)',
+                badge: '1 Sender → 1 Specific Receiver',
+                color: 'bg-indigo-600',
+                ipv4: 'Any host IP (e.g., 192.168.1.15)',
+                ipv6: 'Global Unicast (2000::/3) or Link-Local (fe80::/10)',
+                mac: 'Specific 48-bit NIC MAC (bit 0 of 1st octet = 0)',
+                desc: 'Delivers a packet from a single source host to one specific destination host. Used by standard HTTP web browsing, SSH, and TCP sessions.',
+                activeTargets: [1]
+            },
+            multicast: {
+                title: 'Multicast (One-to-Many Group)',
+                badge: '1 Sender → Subscribed Group Members',
+                color: 'bg-emerald-600',
+                ipv4: 'Class D (224.0.0.0 – 239.255.255.255, e.g., 224.0.0.5 OSPF)',
+                ipv6: 'ff00::/8 (e.g., ff02::1 All-Nodes)',
+                mac: '01:00:5E:xx:xx:xx (IPv4) or 33:33:xx:xx:xx:xx (IPv6)',
+                desc: 'Sends a single stream simultaneously to a select group of interested hosts that joined via IGMP (IPv4) or MLD (IPv6). Ideal for IPTV, routing updates, and video conferencing.',
+                activeTargets: [1, 3]
+            },
+            anycast: {
+                title: 'Anycast (One-to-Nearest)',
+                badge: '1 Sender → Topologically Nearest Node',
+                color: 'bg-cyan-600',
+                ipv4: 'Shared IP announced via BGP from multiple sites',
+                ipv6: 'Allocated from Unicast space (e.g., 2606:4700:4700::1111)',
+                mac: 'Resolved to nearest gateway MAC',
+                desc: 'Multiple servers around the globe share the exact same IP address. BGP routing automatically directs the client to the closest/lowest-latency server (used by Root DNS & CDNs).',
+                activeTargets: [2]
+            },
+            broadcast: {
+                title: 'Broadcast (One-to-All in Subnet)',
+                badge: '1 Sender → Every Host in Broadcast Domain',
+                color: 'bg-amber-600',
+                ipv4: '255.255.255.255 (Limited) or Subnet Directed (e.g., 192.168.1.255)',
+                ipv6: 'Not supported in IPv6 (replaced by Multicast ff02::1)',
+                mac: 'FF:FF:FF:FF:FF:FF (All 48 bits set to 1)',
+                desc: 'Delivers a frame/packet to every single device inside the local LAN broadcast domain. Routers block Layer 3 broadcasts by default. Used by ARP Requests and DHCP Discover.',
+                activeTargets: [1, 2, 3, 4]
+            }
+        };
+
+        const networkDevicesList = [
+            {
+                name: 'Hub & Repeater',
+                layer: 'Layer 1 (Physical)',
+                layerBadge: 'bg-violet-600',
+                forwarding: 'Floods raw electrical/optical bits out all other ports blindly.',
+                domains: '1 Single Collision Domain | 1 Broadcast Domain (Half-Duplex only).'
+            },
+            {
+                name: 'Layer 2 Switch & Bridge',
+                layer: 'Layer 2 (Data Link)',
+                layerBadge: 'bg-indigo-600',
+                forwarding: 'Learns 48-bit MAC addresses in a CAM table and forwards frames to the exact port.',
+                domains: '1 Collision Domain per port | 1 Broadcast Domain (unless segmented by VLANs).'
+            },
+            {
+                name: 'Wireless Access Point (WAP)',
+                layer: 'Layer 2 (Data Link)',
+                layerBadge: 'bg-indigo-600',
+                forwarding: 'Bridges IEEE 802.11 Wi-Fi frames to IEEE 802.3 Ethernet frames using CSMA/CA.',
+                domains: 'Shared RF Collision Domain per radio channel | Same Broadcast Domain as VLAN.'
+            },
+            {
+                name: 'Router & Layer 3 Switch',
+                layer: 'Layer 3 (Network)',
+                layerBadge: 'bg-cyan-600',
+                forwarding: 'Routes IPv4/IPv6 packets between subnets using routing tables (OSPF, BGP, Static).',
+                domains: 'Breaks up BOTH Collision Domains AND Broadcast Domains per interface.'
+            },
+            {
+                name: 'Next-Gen Firewall (NGFW) & Load Balancer',
+                layer: 'Layers 3–7 (Network to Application)',
+                layerBadge: 'bg-rose-600',
+                forwarding: 'Inspects IP/TCP/UDP ports, stateful sessions, TLS certificates, and HTTP payloads.',
+                domains: 'Enforces security policies and distributes traffic across backend server pools.'
+            }
+        ];
+
+        function setCastMode(mode) {
+            activeCastMode = mode;
+            renderConceptsLab();
+        }
+
+        function renderConceptsLab() {
+            const container = document.getElementById('conceptsContent');
+            if (!container) return;
+
+            const cast = castModesData[activeCastMode];
+
+            container.innerHTML = `
+                <!-- 1. NETWORK DEVICES BY OSI LAYER -->
+                <div class="bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+                    <div>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-indigo-600 text-white">Hardware &amp; OSI Mapping</span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-1">1. Network Devices &amp; Their Operating Layers</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${networkDevicesList.map(dev => `
+                            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex flex-col justify-between space-y-2.5 shadow-sm">
+                                <div>
+                                    <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold text-white ${dev.layerBadge} mb-1.5">${dev.layer}</span>
+                                    <h4 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">${dev.name}</h4>
+                                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${dev.forwarding}</p>
+                                </div>
+                                <div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] font-mono text-indigo-700 dark:text-indigo-300">
+                                    ${dev.domains}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- 2. UNICAST, MULTICAST, ANYCAST & BROADCAST -->
+                <div class="bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-600 text-white">Transmission Addressing Modes</span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-1">2. Unicast, Multicast, Anycast &amp; Broadcast</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${Object.entries(castModesData).map(([key, item]) => `
+                                <button onclick="setCastMode('${key}')"
+                                    class="px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition ${
+                                        activeCastMode === key
+                                            ? `${item.color} text-white shadow-sm`
+                                            : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                                    }">
+                                    ${key}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                        <!-- Interactive Topology Diagram (5 cols) -->
+                        <div class="lg:col-span-5 bg-slate-950 rounded-xl p-4 border border-slate-800">
+                            <div class="text-[11px] font-mono text-slate-400 text-center mb-2">${cast.badge}</div>
+                            <svg viewBox="0 0 320 170" class="w-full h-40">
+                                ${[1, 2, 3, 4].map(nodeIdx => {
+                                    const yPositions = { 1: 25, 2: 65, 3: 105, 4: 145 };
+                                    const ty = yPositions[nodeIdx];
+                                    const isActive = cast.activeTargets.includes(nodeIdx);
+                                    return `
+                                        <line x1="65" y1="85" x2="250" y2="${ty}"
+                                            stroke="${isActive ? '#34d399' : '#334155'}"
+                                            stroke-width="${isActive ? '3' : '1.5'}"
+                                            stroke-dasharray="${isActive ? 'none' : '4 4'}"/>
+                                        <circle cx="265" cy="${ty}" r="14" fill="${isActive ? '#059669' : '#1e293b'}" stroke="${isActive ? '#6ee7b7' : '#475569'}" stroke-width="2"/>
+                                        <text x="265" y="${ty + 4}" fill="#fff" font-size="10" font-family="JetBrains Mono" text-anchor="middle">H${nodeIdx}</text>
+                                    `;
+                                }).join('')}
+                                <circle cx="50" cy="85" r="20" fill="#4f46e5" stroke="#a5b4fc" stroke-width="2.5"/>
+                                <text x="50" y="89" fill="#fff" font-size="10" font-weight="bold" font-family="JetBrains Mono" text-anchor="middle">SRC</text>
+                            </svg>
+                        </div>
+
+                        <!-- Mode Details (7 cols) -->
+                        <div class="lg:col-span-7 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-base font-extrabold text-slate-900 dark:text-white">${cast.title}</h4>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white ${cast.color}">${cast.badge}</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${cast.desc}</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 text-[11px] font-mono">
+                                <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800">
+                                    <div class="font-bold text-cyan-600 dark:text-cyan-400">IPv4 Address</div>
+                                    <div class="text-slate-700 dark:text-slate-300 mt-0.5">${cast.ipv4}</div>
+                                </div>
+                                <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800">
+                                    <div class="font-bold text-teal-600 dark:text-teal-400">IPv6 Address</div>
+                                    <div class="text-slate-700 dark:text-slate-300 mt-0.5">${cast.ipv6}</div>
+                                </div>
+                                <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800">
+                                    <div class="font-bold text-indigo-600 dark:text-indigo-400">Layer 2 MAC</div>
+                                    <div class="text-slate-700 dark:text-slate-300 mt-0.5">${cast.mac}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. SIMPLEX, HALF-DUPLEX & FULL-DUPLEX -->
+                <div class="bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+                    <div>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-cyan-600 text-white">Channel Directionality</span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-1">3. Simplex, Half-Duplex &amp; Full-Duplex Communication</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2">
+                            <div class="text-xs font-bold text-rose-600 dark:text-rose-400 uppercase">Unidirectional (One-Way)</div>
+                            <h4 class="text-base font-extrabold text-slate-900 dark:text-white">Simplex</h4>
+                            <div class="py-2 px-3 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-xs text-center font-bold text-indigo-600 dark:text-indigo-400">
+                                Transmitter &xrarr; Receiver
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-300">Data flows strictly in one direction. Examples: FM Radio, TV broadcasts, keyboard-to-PC.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2">
+                            <div class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase">Bidirectional (Alternating)</div>
+                            <h4 class="text-base font-extrabold text-slate-900 dark:text-white">Half-Duplex</h4>
+                            <div class="py-2 px-3 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-xs text-center font-bold text-amber-600 dark:text-amber-400">
+                                Node A &rlarr; Node B (One at a time)
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-300">Both sides can transmit, but only one at a time. Uses CSMA/CD (Hubs) or CSMA/CA (Wi-Fi); walkie-talkies.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2">
+                            <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase">Bidirectional (Simultaneous)</div>
+                            <h4 class="text-base font-extrabold text-slate-900 dark:text-white">Full-Duplex</h4>
+                            <div class="py-2 px-3 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-xs text-center font-bold text-emerald-600 dark:text-emerald-400">
+                                Node A &lrarr; Node B (Simultaneous)
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-300">Both stations send and receive simultaneously on separate wire pairs/wavelengths—zero collisions (Switched Ethernet).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. COLLISION DOMAIN vs. BROADCAST DOMAIN -->
+                <div class="bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+                    <div>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-rose-600 text-white">Network Segmentation</span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-1">4. Collision Domain vs. Broadcast Domain</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border-l-4 border-amber-500 border border-slate-200 dark:border-slate-700 space-y-2">
+                            <h4 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Collision Domain (Layer 1 / Physical Contention)</h4>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                A network segment where data frames can collide if two devices transmit simultaneously on a shared half-duplex medium.
+                            </p>
+                            <ul class="text-xs text-slate-700 dark:text-slate-300 space-y-1">
+                                <li>&bull; <strong>Hub:</strong> All ports belong to <strong>1 single collision domain</strong>.</li>
+                                <li>&bull; <strong>Switch:</strong> Each port creates its own <strong>separate collision domain</strong> (and full-duplex eliminates collisions).</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border-l-4 border-cyan-500 border border-slate-200 dark:border-slate-700 space-y-2">
+                            <h4 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Broadcast Domain (Layer 2 / Logical Scope)</h4>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                The set of all devices that receive a Layer 2 broadcast frame (<code class="font-mono">FF:FF:FF:FF:FF:FF</code>) sent by any member in that segment.
+                            </p>
+                            <ul class="text-xs text-slate-700 dark:text-slate-300 space-y-1">
+                                <li>&bull; <strong>Hubs &amp; Unmanaged Switches:</strong> Forward broadcasts out all ports (<strong>1 broadcast domain</strong>).</li>
+                                <li>&bull; <strong>Routers &amp; VLANs:</strong> Break up broadcast domains—each router interface or VLAN is a distinct broadcast domain.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 3. ANIMATED PACKET ENCAPSULATION & DECAPSULATION SIMULATOR
+        // =========================================================================
+        let simPayload = 'GET /index.html';
+        let currentSimStep = 0;
+        let simAutoTimer = null;
+        let simSpeedMultiplier = 1;
+
+        function getSimSteps() {
+            const safePayload = simPayload.trim() || 'GET /index.html';
+            return [
+                {
+                    phase: 'Encapsulation',
+                    host: 'sender',
+                    layer: 7,
+                    pdu: 'Data',
+                    title: 'Step 1: Application Layer (Host A)',
+                    desc: `User browser generates the HTTP request payload ("${safePayload}").`,
+                    headers: [],
+                    badgeColor: 'bg-rose-500',
+                    orbColor: '#f43f5e'
+                },
+                {
+                    phase: 'Encapsulation',
+                    host: 'sender',
+                    layer: 6,
+                    pdu: 'Data',
+                    title: 'Step 2: Presentation Layer (Host A)',
+                    desc: 'Payload is encoded in UTF-8, compressed (GZIP), and encrypted with TLS 1.3.',
+                    headers: [{ label: 'L6 TLS', color: 'bg-orange-500' }],
+                    badgeColor: 'bg-orange-500',
+                    orbColor: '#f97316'
+                },
+                {
+                    phase: 'Encapsulation',
+                    host: 'sender',
+                    layer: 5,
+                    pdu: 'Data',
+                    title: 'Step 3: Session Layer (Host A)',
+                    desc: 'Session identifier and dialog synchronization tokens are attached.',
+                    headers: [
+                        { label: 'L5 SESS', color: 'bg-amber-500' },
+                        { label: 'L6 TLS', color: 'bg-orange-500' }
+                    ],
+                    badgeColor: 'bg-amber-500',
+                    orbColor: '#f59e0b'
+                },
+                {
+                    phase: 'Encapsulation',
+                    host: 'sender',
+                    layer: 4,
+                    pdu: 'Segment',
+                    title: 'Step 4: Transport Layer — TCP Header Added',
+                    desc: 'Wraps data into a TCP Segment with Source Port (51422), Dest Port (443), and Sequence Number.',
+                    headers: [
+                        { label: 'L4 TCP [443]', color: 'bg-emerald-600' },
+                        { label: 'L5-7 DATA', color: 'bg-rose-500' }
+                    ],
+                    badgeColor: 'bg-emerald-600',
+                    orbColor: '#059669'
+                },
+                {
+                    phase: 'Encapsulation',
+                    host: 'sender',
+                    layer: 3,
+                    pdu: 'Packet',
+                    title: 'Step 5: Network Layer — IPv4 Header Added',
+                    desc: 'Encapsulates the Segment into an IP Packet with Source IP (192.168.1.10) and Dest IP (93.184.216.34).',
+                    headers: [
+                        { label: 'L3 IPv4', color: 'bg-cyan-600' },
+                        { label: 'L4 TCP', color: 'bg-emerald-600' },
+                        { label: 'DATA', color: 'bg-rose-500' }
+                    ],
+                    badgeColor: 'bg-cyan-600',
+                    orbColor: '#0891b2'
+                },
+                {
+                    phase: 'Encapsulation',
+                    host: 'sender',
+                    layer: 2,
+                    pdu: 'Frame',
+                    title: 'Step 6: Data Link Layer — Ethernet Header & FCS Trailer',
+                    desc: 'Wraps Packet into an Ethernet Frame with Dst/Src MAC addresses and appends a 4-byte CRC FCS trailer.',
+                    headers: [
+                        { label: 'L2 MAC', color: 'bg-indigo-600' },
+                        { label: 'L3 IP', color: 'bg-cyan-600' },
+                        { label: 'L4 TCP', color: 'bg-emerald-600' },
+                        { label: 'DATA', color: 'bg-rose-500' }
+                    ],
+                    trailer: { label: 'FCS', color: 'bg-slate-700' },
+                    badgeColor: 'bg-indigo-600',
+                    orbColor: '#4f46e5'
+                },
+                {
+                    phase: 'Transmission',
+                    host: 'wire',
+                    layer: 1,
+                    pdu: 'Bits (1s & 0s)',
+                    title: 'Step 7: Physical Layer — Bit Stream Across Medium',
+                    desc: 'NIC serializes the Ethernet Frame into Manchester-encoded voltage/light pulses across the physical link.',
+                    isBits: true,
+                    badgeColor: 'bg-violet-600',
+                    orbColor: '#7c3aed'
+                },
+                {
+                    phase: 'Decapsulation',
+                    host: 'receiver',
+                    layer: 2,
+                    pdu: 'Frame → Packet',
+                    title: 'Step 8: Data Link Layer (Host B) — Frame Verified',
+                    desc: 'Receiver NIC checks Destination MAC, verifies FCS CRC checksum, and strips the L2 Ethernet header/trailer.',
+                    headers: [
+                        { label: 'L3 IPv4', color: 'bg-cyan-600' },
+                        { label: 'L4 TCP', color: 'bg-emerald-600' },
+                        { label: 'DATA', color: 'bg-rose-500' }
+                    ],
+                    peeled: 'L2 MAC + FCS Stripped',
+                    badgeColor: 'bg-indigo-600',
+                    orbColor: '#4f46e5'
+                },
+                {
+                    phase: 'Decapsulation',
+                    host: 'receiver',
+                    layer: 3,
+                    pdu: 'Packet → Segment',
+                    title: 'Step 9: Network Layer (Host B) — IP Header Stripped',
+                    desc: 'Host B verifies Destination IP matches its interface and hands the TCP Segment up to Layer 4.',
+                    headers: [
+                        { label: 'L4 TCP [443]', color: 'bg-emerald-600' },
+                        { label: 'L5-7 DATA', color: 'bg-rose-500' }
+                    ],
+                    peeled: 'L3 IPv4 Header Stripped',
+                    badgeColor: 'bg-cyan-600',
+                    orbColor: '#0891b2'
+                },
+                {
+                    phase: 'Decapsulation',
+                    host: 'receiver',
+                    layer: 7,
+                    pdu: 'Data Delivered',
+                    title: 'Step 10: Transport & Application Delivery (Host B)',
+                    desc: `TCP delivers payload to Port 443; TLS decrypts it and the web server processes "${safePayload}"!`,
+                    headers: [],
+                    peeled: 'L4 TCP & L6 TLS Unwrapped',
+                    badgeColor: 'bg-emerald-600',
+                    orbColor: '#10b981'
+                }
+            ];
+        }
+
+        function updateSimPayload(val) {
+            simPayload = val || 'GET /index.html';
+            renderSimulator();
+        }
+
+        function nextSimStep() {
+            const steps = getSimSteps();
+            currentSimStep = (currentSimStep + 1) % steps.length;
+            renderSimulator();
+        }
+
+        function prevSimStep() {
+            const steps = getSimSteps();
+            currentSimStep = (currentSimStep - 1 + steps.length) % steps.length;
+            renderSimulator();
+        }
+
+        function resetSimulator() {
+            stopAutoPlay();
+            currentSimStep = 0;
+            renderSimulator();
+        }
+
+        function stopAutoPlay() {
+            if (simAutoTimer) {
+                clearInterval(simAutoTimer);
+                simAutoTimer = null;
+            }
+            const btn = document.getElementById('simAutoBtn');
+            if (btn) {
+                btn.innerHTML = '<i class="fa-solid fa-play"></i> <span>Auto-Play</span>';
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+            }
+        }
+
+        function toggleAutoPlay() {
+            if (simAutoTimer) {
+                stopAutoPlay();
+                return;
+            }
+            const btn = document.getElementById('simAutoBtn');
+            if (btn) {
+                btn.innerHTML = '<i class="fa-solid fa-pause"></i> <span>Pause</span>';
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-700');
+            }
+            simAutoTimer = setInterval(() => {
+                nextSimStep();
+            }, Math.round(1800 / simSpeedMultiplier));
+        }
+
+        function cycleSimSpeed() {
+            const speeds = [1, 1.5, 2];
+            const idx = speeds.indexOf(simSpeedMultiplier);
+            simSpeedMultiplier = speeds[(idx + 1) % speeds.length];
+            const btn = document.getElementById('simSpeedBtn');
+            if (btn) btn.textContent = `${simSpeedMultiplier}x`;
+            if (simAutoTimer) {
+                stopAutoPlay();
+                toggleAutoPlay();
+            }
+        }
+
+        function textToBinaryStream(text) {
+            return text.split('').map(c => c.charCodeAt(0).toString(2).padStart(8, '0')).join(' ');
+        }
+
+        function renderSimulator() {
+            const stage = document.getElementById('simulatorStage');
+            if (!stage) return;
+
+            const steps = getSimSteps();
+            const step = steps[currentSimStep];
+            const safePayload = simPayload.trim() || 'GET /index.html';
+
+            // Compute Packet Orb coordinates inside relative container
+            let orbLeft = '20%';
+            let orbTop = '50%';
+            if (step.host === 'sender') {
+                orbLeft = '22%';
+                orbTop = `${14 + (7 - step.layer) * 11.5}%`;
+            } else if (step.host === 'wire') {
+                orbLeft = '50%';
+                orbTop = '86%';
+            } else if (step.host === 'receiver') {
+                orbLeft = '78%';
+                orbTop = `${14 + (7 - step.layer) * 11.5}%`;
+            }
+
+            const renderTower = (hostKey, label) => {
+                return `
+                    <div class="space-y-1.5">
+                        <div class="text-center text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 pb-1">
+                            ${label}
+                        </div>
+                        ${osiLayers.map(l => {
+                            const isHere = step.host === hostKey && step.layer === l.num;
+                            return `
+                                <div class="px-3 py-2 rounded-xl border text-xs font-semibold flex items-center justify-between transition-all ${
+                                    isHere
+                                        ? `${l.borderColor} ${l.softBg} ring-2 ring-indigo-500/30 scale-[1.02] shadow-sm`
+                                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30 text-slate-500 dark:text-slate-400'
+                                }">
+                                    <span class="font-mono font-bold">L${l.num}</span>
+                                    <span class="truncate mx-2 ${isHere ? 'text-slate-900 dark:text-white font-bold' : ''}">${l.name.replace(' Layer', '')}</span>
+                                    <span class="text-[10px] font-mono opacity-75">${l.pdu.split(' ')[0]}</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            };
+
+            stage.innerHTML = `
+                <!-- Step Progress Bar -->
+                <div class="flex items-center gap-1.5">
+                    ${steps.map((s, i) => `
+                        <button onclick="currentSimStep=${i}; renderSimulator();"
+                            class="h-2 flex-1 rounded-full transition-all ${
+                                i === currentSimStep
+                                    ? 'bg-indigo-600 scale-y-125'
+                                    : i < currentSimStep
+                                        ? 'bg-indigo-300 dark:bg-indigo-800'
+                                        : 'bg-slate-200 dark:bg-slate-800'
+                            }" title="${s.title}"></button>
+                    `).join('')}
+                </div>
+
+                <!-- Live Packet Structure Box -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-slate-950 text-white border border-slate-800 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase ${step.badgeColor}">${step.phase}</span>
+                            <span class="text-xs font-mono text-slate-400">Current PDU: <strong class="text-white">${step.pdu}</strong></span>
+                        </div>
+                        ${step.peeled ? `<span class="header-peel-out px-2.5 py-0.5 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[11px] font-mono">${step.peeled}</span>` : ''}
+                    </div>
+
+                    <h3 class="text-base sm:text-lg font-bold text-white">${step.title}</h3>
+                    <p class="text-xs sm:text-sm text-slate-300">${step.desc}</p>
+
+                    <!-- Visual Packet Header Capsule -->
+                    <div class="pt-2 overflow-x-auto">
+                        ${step.isBits ? `
+                            <div class="p-3 rounded-xl bg-violet-950/60 border border-violet-500/40 overflow-hidden font-mono text-xs text-violet-300">
+                                <div class="bit-stream-track">${textToBinaryStream(safePayload)} &bull; ${textToBinaryStream(safePayload)}</div>
+                            </div>
+                        ` : `
+                            <div class="inline-flex items-center gap-1.5 p-2 rounded-xl bg-slate-900 border border-slate-700 min-w-full sm:min-w-0">
+                                ${(step.headers || []).map((h, idx) => `
+                                    <span class="${idx === 0 ? 'header-snap-in' : ''} px-3 py-2 rounded-lg ${h.color} text-white font-mono text-xs font-bold shadow">
+                                        ${h.label}
+                                    </span>
+                                `).join('')}
+                                <span class="px-4 py-2 rounded-lg bg-slate-800 border border-slate-600 text-amber-300 font-mono text-xs font-bold">
+                                    "${safePayload}"
+                                </span>
+                                ${step.trailer ? `
+                                    <span class="header-snap-in px-3 py-2 rounded-lg ${step.trailer.color} text-white font-mono text-xs font-bold shadow">
+                                        ${step.trailer.label}
+                                    </span>
+                                ` : ''}
+                            </div>
+                        `}
+                    </div>
+                </div>
+
+                <!-- Dual-Tower Host A <-> Wire <-> Host B Animation Stage -->
+                <div class="relative grid grid-cols-1 md:grid-cols-11 gap-4 items-center pt-2">
+                    <!-- Floating Packet Orb -->
+                    <div id="packetOrb"
+                        style="left: ${orbLeft}; top: ${orbTop}; background-color: ${step.orbColor}; box-shadow: 0 0 22px ${step.orbColor};"
+                        class="hidden md:flex items-center justify-center w-9 h-9 rounded-full text-white text-xs font-mono font-extrabold z-20 pointer-events-none border-2 border-white">
+                        L${step.layer}
+                    </div>
+
+                    <!-- Host A Tower -->
+                    <div class="md:col-span-4">
+                        ${renderTower('sender', 'Host A (Sender)')}
+                    </div>
+
+                    <!-- Physical Transmission Channel -->
+                    <div class="md:col-span-3 flex flex-col items-center justify-center py-4">
+                        <div class="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400 mb-2 text-center">
+                            Physical Link (Copper / Fiber / RF)
+                        </div>
+                        <div class="relative w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden border border-slate-300 dark:border-slate-700">
+                            <div class="wire-signal-pulse w-8 h-3 rounded-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400"></div>
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400 mt-2 text-center">
+                            01001000 01010100 01010100 01010000
+                        </div>
+                    </div>
+
+                    <!-- Host B Tower -->
+                    <div class="md:col-span-4">
+                        ${renderTower('receiver', 'Host B (Receiver)')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 4. 50-QUESTION CERTIFICATION QUIZ & HORNBILL MYANMAR ACADEMY CERTIFICATE
+        // =========================================================================
+        const quizQuestions = [
+            { q: 'How many layers are in the standard OSI Reference Model?', options: ['4', '5', '7', '6'], ans: 2, exp: 'The OSI Reference Model consists of 7 layers from Physical (Layer 1) to Application (Layer 7).' },
+            { q: 'Which layers are in the TCP/IP 5-Layer Model?', options: ['Physical, Data Link, Network, Transport, Application', 'Physical, Network, Session, Presentation, Application', 'Data Link, Internet, Session, Transport, Application', 'Physical, Data Link, Internet, Session, Application'], ans: 0, exp: 'The TCP/IP 5-Layer Model comprises Physical (1), Data Link (2), Network (3), Transport (4), and Application (5).' },
+            { q: 'Which OSI layers are combined into the TCP/IP 5-Layer Application Layer?', options: ['Layers 1, 2, and 3', 'Layers 3, 4, and 5', 'Layers 5, 6, and 7', 'Layers 6 and 7 only'], ans: 2, exp: 'Session (5), Presentation (6), and Application (7) map to the TCP/IP Application Layer.' },
+            { q: 'What is the Protocol Data Unit (PDU) at Layer 4 (Transport Layer)?', options: ['Frame', 'Packet', 'Segment / Datagram', 'Bits'], ans: 2, exp: 'Layer 4 encapsulates data into TCP Segments or UDP Datagrams.' },
+            { q: 'What is the Protocol Data Unit (PDU) at Layer 3 (Network Layer)?', options: ['Packet', 'Frame', 'Segment', 'Byte'], ans: 0, exp: 'Layer 3 adds logical IP addressing to create a Packet.' },
+            { q: 'What is the Protocol Data Unit (PDU) at Layer 2 (Data Link Layer)?', options: ['Packet', 'Frame', 'Segment', 'Symbol'], ans: 1, exp: 'Layer 2 encapsulates packets with MAC headers and an FCS trailer into a Frame.' },
+            { q: 'Which OSI layer handles TLS/SSL encryption, data compression, and UTF-8 character encoding?', options: ['Session Layer (L5)', 'Presentation Layer (L6)', 'Application Layer (L7)', 'Transport Layer (L4)'], ans: 1, exp: 'Layer 6 (Presentation) handles syntax translation, compression, and encryption.' },
+            { q: 'Which OSI layer establishes, manages, and terminates dialog sessions between applications?', options: ['Session Layer (L5)', 'Transport Layer (L4)', 'Network Layer (L3)', 'Data Link Layer (L2)'], ans: 0, exp: 'Layer 5 (Session) controls dialog establishment, checkpoints, and termination.' },
+            { q: 'What is the size of a standard fixed UDP header?', options: ['4 bytes', '8 bytes', '20 bytes', '40 bytes'], ans: 1, exp: 'UDP has a lightweight fixed 8-byte header (Source Port, Dest Port, Length, Checksum).' },
+            { q: 'What is the minimum header size of a TCP segment without options?', options: ['8 bytes', '16 bytes', '20 bytes', '32 bytes'], ans: 2, exp: 'A standard TCP header is 20 bytes (five 32-bit words) and can expand up to 60 bytes with options.' },
+            { q: 'Which TCP flags are exchanged during the standard 3-Way Handshake?', options: ['SYN -> SYN-ACK -> ACK', 'SYN -> ACK -> FIN', 'PSH -> ACK -> RST', 'SYN -> FIN -> ACK'], ans: 0, exp: 'A TCP connection opens via SYN, SYN-ACK, and ACK.' },
+            { q: 'Which 16-bit TCP header field prevents a fast sender from overwhelming a slow receiver?', options: ['Sequence Number', 'Window Size', 'Urgent Pointer', 'Data Offset'], ans: 1, exp: 'The TCP Window Size advertises available receive buffer capacity for sliding-window flow control.' },
+            { q: 'What is the fixed size of an IPv6 header?', options: ['20 bytes', '32 bytes', '40 bytes', '64 bytes'], ans: 2, exp: 'IPv6 uses a streamlined fixed 40-byte header.' },
+            { q: 'How many bits are in an IPv4 address versus an IPv6 address?', options: ['16-bit vs 64-bit', '32-bit vs 128-bit', '48-bit vs 128-bit', '32-bit vs 64-bit'], ans: 1, exp: 'IPv4 uses 32-bit addresses while IPv6 uses 128-bit hexadecimal addresses.' },
+            { q: 'Why does IPv4 recalculate its Header Checksum at every router hop?', options: ['Because the Source IP changes', 'Because the TTL (Time To Live) field is decremented by 1 at each hop', 'Because MAC addresses change', 'Because TCP ports change'], ans: 1, exp: 'Routers decrement the IPv4 TTL field by 1 on every hop, requiring a new IPv4 header checksum (IPv6 removed this field).' },
+            { q: 'Which IPv6 header field replaces the IPv4 Time To Live (TTL) field?', options: ['Traffic Class', 'Next Header', 'Hop Limit', 'Flow Label'], ans: 2, exp: 'In IPv6, Hop Limit decrements by 1 at every router hop and discards the packet at 0.' },
+            { q: 'Which type of traffic does IPv6 completely eliminate in favor of Multicast?', options: ['Unicast', 'Anycast', 'Broadcast', 'Loopback'], ans: 2, exp: 'IPv6 has no broadcast addresses; it uses Multicast (e.g., ff02::1) instead.' },
+            { q: 'What are the two sublayers of the IEEE 802 Data Link Layer (Layer 2)?', options: ['TCP and UDP', 'LLC and MAC', 'IP and ARP', 'PHY and PMD'], ans: 1, exp: 'Layer 2 splits into the upper Logical Link Control (LLC, 802.2) and lower Media Access Control (MAC, 802.3/802.11).' },
+            { q: 'How long is a standard IEEE 802 MAC hardware address?', options: ['32 bits (4 bytes)', '48 bits (6 bytes)', '64 bits (8 bytes)', '128 bits (16 bytes)'], ans: 1, exp: 'MAC addresses are 48 bits (6 bytes), split into a 24-bit OUI and 24-bit NIC identifier.' },
+            { q: 'What is the purpose of the 4-byte FCS (Frame Check Sequence) trailer in an Ethernet frame?', options: ['Encrypts the payload', 'Stores the destination IP', 'Detects transmission bit errors using CRC-32', 'Synchronizes receiver clocks'], ans: 2, exp: 'The FCS trailer carries a 32-bit Cyclic Redundancy Check (CRC) to verify frame integrity.' },
+            { q: 'What EtherType value inside an Ethernet II frame indicates an encapsulated IPv4 packet?', options: ['0x0806', '0x0800', '0x86DD', '0x8100'], ans: 1, exp: '0x0800 denotes IPv4, 0x0806 denotes ARP, and 0x86DD denotes IPv6.' },
+            { q: 'Which protocol resolves a known IPv4 address to an unknown 48-bit MAC address on a LAN?', options: ['DNS', 'DHCP', 'ARP', 'ICMP'], ans: 2, exp: 'Address Resolution Protocol (ARP) broadcasts an ARP Request to discover the target MAC address.' },
+            { q: 'In IEEE 802.3 Manchester Encoding, what happens in the middle of every bit period?', options: ['Voltage stays completely flat', 'A voltage transition occurs for self-clocking synchronization', 'The signal drops to zero volts permanently', 'Only bit 1 has a transition'], ans: 1, exp: 'Manchester encoding guarantees a mid-bit voltage transition on every bit, providing built-in clock synchronization.' },
+            { q: 'Which physical transmission medium uses pulses of light and is immune to Electromagnetic Interference (EMI)?', options: ['Unshielded Twisted Pair (UTP)', 'Coaxial Cable', 'Fiber-Optic Cable', 'Microwave RF'], ans: 2, exp: 'Fiber-optic cables transmit light pulses through glass/plastic cores, making them immune to EMI.' },
+            { q: 'Which category of transmission media includes Radio Waves (Wi-Fi), Microwaves, and Infrared?', options: ['Bounded (Guided) Media', 'Unbounded (Unguided) Media', 'Shielded Twisted Media', 'Coaxial Media'], ans: 1, exp: 'Unbounded (unguided) media transmit electromagnetic waves through the air/vacuum without a physical conductor.' },
+            { q: 'At which OSI layer does a standard unmanaged Ethernet Switch operate?', options: ['Layer 1 (Physical)', 'Layer 2 (Data Link)', 'Layer 3 (Network)', 'Layer 4 (Transport)'], ans: 1, exp: 'Switches forward frames based on 48-bit MAC addresses at Layer 2.' },
+            { q: 'At which OSI layer does a Router operate to forward packets between different subnets?', options: ['Layer 1', 'Layer 2', 'Layer 3 (Network)', 'Layer 5'], ans: 2, exp: 'Routers inspect logical IP addresses at Layer 3 and make path decisions using routing tables.' },
+            { q: 'At which OSI layer does a traditional multi-port Repeater or Hub operate?', options: ['Layer 1 (Physical)', 'Layer 2 (Data Link)', 'Layer 3 (Network)', 'Layer 4 (Transport)'], ans: 0, exp: 'Hubs are Layer 1 devices that regenerate and flood electrical bits out all ports.' },
+            { q: 'How many Collision Domains exist on a 24-port Layer 2 Ethernet Switch?', options: ['1', '2', '24', '48'], ans: 2, exp: 'Each switch port is its own separate collision domain (24 ports = 24 collision domains).' },
+            { q: 'Which network device or technology breaks up Broadcast Domains by default?', options: ['Layer 1 Hub', 'Unmanaged Layer 2 Switch', 'Router (or VLANs)', 'Repeater'], ans: 2, exp: 'Routers do not forward Layer 2 broadcasts between interfaces, separating broadcast domains.' },
+            { q: 'Which transmission mode delivers traffic from one sender to the topologically nearest node sharing the same IP?', options: ['Unicast', 'Multicast', 'Anycast', 'Broadcast'], ans: 2, exp: 'Anycast routes packets to the closest server in a group sharing the same IP address (used by CDNs and DNS root servers).' },
+            { q: 'Which IPv4 address range is reserved for Multicast traffic?', options: ['10.0.0.0 – 10.255.255.255', '172.16.0.0 – 172.31.255.255', '224.0.0.0 – 239.255.255.255', '169.254.0.0 – 169.254.255.255'], ans: 2, exp: 'Class D (224.0.0.0/4) is reserved for IPv4 Multicast.' },
+            { q: 'What is the Layer 2 Ethernet Broadcast MAC address?', options: ['00:00:00:00:00:00', 'FF:FF:FF:FF:FF:FF', '01:00:5E:00:00:01', '33:33:00:00:00:01'], ans: 1, exp: 'FF:FF:FF:FF:FF:FF (all 48 bits set to 1) targets every NIC in the broadcast domain.' },
+            { q: 'Which communication mode allows simultaneous bidirectional data transmission with zero collisions?', options: ['Simplex', 'Half-Duplex', 'Full-Duplex', 'Multiplex'], ans: 2, exp: 'Full-Duplex transmits and receives simultaneously on independent channels.' },
+            { q: 'Which media access method is used by IEEE 802.11 Wi-Fi networks?', options: ['CSMA/CD', 'CSMA/CA', 'Token Passing', 'TDMA only'], ans: 1, exp: 'Wireless LANs cannot detect collisions while transmitting, so they use Carrier Sense Multiple Access with Collision Avoidance (CSMA/CA).' },
+            { q: 'Which well-known port number is used by HTTPS?', options: ['80', '22', '443', '53'], ans: 2, exp: 'HTTPS uses TCP port 443; HTTP uses TCP port 80.' },
+            { q: 'Which well-known port number is used by DNS queries?', options: ['21', '25', '53', '110'], ans: 2, exp: 'DNS uses port 53 (UDP for standard queries, TCP for zone transfers/large responses).' },
+            { q: 'Which protocol dynamically assigns IPv4 addresses, subnet masks, and default gateways to clients?', options: ['DNS', 'ARP', 'DHCP', 'SNMP'], ans: 2, exp: 'Dynamic Host Configuration Protocol (DHCP) automates IP configuration via DORA (Discover, Offer, Request, Ack).' },
+            { q: 'Which protocol is used by the `ping` and `traceroute` utilities for network diagnostics?', options: ['ICMP', 'IGMP', 'BGP', 'SMTP'], ans: 0, exp: 'Internet Control Message Protocol (ICMP) sends Echo Request and Echo Reply messages at Layer 3.' },
+            { q: 'What is the correct top-down order of encapsulation on a sending host?', options: ['Bits -> Frame -> Packet -> Segment -> Data', 'Data -> Segment -> Packet -> Frame -> Bits', 'Data -> Packet -> Segment -> Frame -> Bits', 'Segment -> Data -> Frame -> Packet -> Bits'], ans: 1, exp: 'Encapsulation wraps Data into a Segment (L4), Packet (L3), Frame (L2), and Bits (L1).' },
+            { q: 'What is the maximum cable length for a single standard Cat6 Twisted-Pair Ethernet run?', options: ['10 meters', '50 meters', '100 meters', '1,000 meters'], ans: 2, exp: 'Standard twisted-pair Ethernet (1000BASE-T) has a maximum horizontal run length of 100 meters.' },
+            { q: 'Which TCP/IP 5-Layer protocol provides secure encrypted remote command-line access on Port 22?', options: ['Telnet', 'SSH', 'FTP', 'HTTP'], ans: 1, exp: 'Secure Shell (SSH) encrypts remote terminal sessions over TCP port 22.' },
+            { q: 'In a TCP header, what is the role of the Sequence Number?', options: ['Identifies the VLAN ID', 'Tracks byte ordering so the receiver can reassemble segments accurately', 'Measures router hop count', 'Specifies the MAC vendor'], ans: 1, exp: 'TCP Sequence Numbers allow the receiver to reorder out-of-order segments and detect missing bytes.' },
+            { q: 'Which protocol header field identifies whether an IPv4 packet carries TCP (6) or UDP (17)?', options: ['EtherType', 'Protocol', 'IHL', 'DSCP'], ans: 1, exp: 'The 8-bit Protocol field in IPv4 (and Next Header in IPv6) specifies the upper-layer protocol (6 = TCP, 17 = UDP).' },
+            { q: 'What does the first 24 bits of a 48-bit MAC address represent?', options: ['Subnet Mask', 'OUI (Organizationally Unique Identifier)', 'IPv4 Gateway', 'CRC Checksum'], ans: 1, exp: 'The first 24 bits identify the hardware manufacturer (OUI) assigned by IEEE.' },
+            { q: 'Which line encoding scheme suffers from clock drift during long sequences of consecutive 0s or 1s?', options: ['Manchester Encoding', 'Differential Manchester', 'NRZ-L', '4B/5B'], ans: 2, exp: 'NRZ-L holds a constant voltage during consecutive identical bits, lacking mid-bit clock transitions.' },
+            { q: 'Which routing protocol is the core Exterior Gateway Protocol (EGP) that routes traffic across the global Internet?', options: ['OSPF', 'RIP', 'BGP', 'EIGRP'], ans: 2, exp: 'Border Gateway Protocol (BGP) exchanges routing prefixes between Autonomous Systems (AS) across the Internet.' },
+            { q: 'What happens during Decapsulation on the receiving host?', options: ['Headers are added from Layer 1 to Layer 7', 'Headers and trailers are inspected and stripped off from Layer 1 up to Layer 7', 'Packets are broadcast to all subnets', 'The payload is converted into analog radio waves'], ans: 1, exp: 'Decapsulation removes each layer’s header/trailer as the PDU ascends from Layer 1 to Layer 7.' },
+            { q: 'Which transport protocol is connectionless and adds only 8 bytes of header overhead?', options: ['TCP', 'UDP', 'SCTP', 'TLS'], ans: 1, exp: 'User Datagram Protocol (UDP) is connectionless with an 8-byte header.' },
+            { q: 'Which modern transport protocol built on top of UDP powers HTTP/3 with built-in TLS 1.3 encryption?', options: ['FTP', 'QUIC', 'ICMP', 'ARP'], ans: 1, exp: 'QUIC runs over UDP and integrates TLS 1.3 and multiplexed streams to power HTTP/3.' }
+        ];
+
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let userAnswers = new Array(quizQuestions.length).fill(null);
+        let quizFinished = false;
+
+        function restartQuiz() {
+            currentQuizIdx = 0;
+            quizScore = 0;
+            userAnswers = new Array(quizQuestions.length).fill(null);
+            quizFinished = false;
+            updateQuizScoreHeader();
+            renderQuiz();
+        }
+
+        function updateQuizScoreHeader() {
+            const scoreEl = document.getElementById('quizScore');
+            const totalEl = document.getElementById('quizTotal');
+            if (scoreEl) scoreEl.textContent = quizScore;
+            if (totalEl) totalEl.textContent = quizQuestions.length;
+        }
+
+        function selectQuizOption(optIdx) {
+            if (userAnswers[currentQuizIdx] !== null) return;
+            userAnswers[currentQuizIdx] = optIdx;
+            if (optIdx === quizQuestions[currentQuizIdx].ans) {
+                quizScore++;
+            }
+            updateQuizScoreHeader();
+            renderQuiz();
+        }
+
+        function goQuizStep(delta) {
+            const next = currentQuizIdx + delta;
+            if (next >= 0 && next < quizQuestions.length) {
+                currentQuizIdx = next;
+                renderQuiz();
+            } else if (next >= quizQuestions.length) {
+                quizFinished = true;
+                renderQuiz();
+            }
+        }
+
+        function printCertificate() {
+            window.print();
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            if (!container) return;
+            updateQuizScoreHeader();
+
+            if (quizFinished) {
+                const total = quizQuestions.length;
+                const pct = Math.round((quizScore / total) * 100);
+                const passed = pct >= 70;
+                const rawName = (document.getElementById('studentNameInput')?.value || '').trim();
+                const studentName = rawName || 'Distinguished Networking Student';
+                const issueDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                const certId = `HMA-NET-${new Date().getFullYear()}-${String(1000 + quizScore * 17)}`;
+
+                container.innerHTML = `
+                    <div class="space-y-6 animate-fade-in">
+                        <div class="p-6 rounded-2xl border ${passed ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800' : 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800'} text-center space-y-3">
+                            <div class="w-14 h-14 mx-auto rounded-2xl ${passed ? 'bg-emerald-600' : 'bg-amber-600'} text-white flex items-center justify-center text-2xl shadow-md">
+                                <i class="fa-solid ${passed ? 'fa-trophy' : 'fa-book-open-reader'}"></i>
+                            </div>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+                                ${passed ? 'Congratulations! Certification Exam Passed!' : 'Keep Practicing! Passing Score is 70% (35/50)'}
+                            </h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300">
+                                You scored <strong class="font-mono text-indigo-600 dark:text-indigo-400">${quizScore} / ${total} (${pct}%)</strong>.
+                            </p>
+                            <div class="flex flex-wrap justify-center gap-3 pt-2">
+                                <button onclick="restartQuiz()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition">
+                                    <i class="fa-solid fa-rotate-right mr-1.5"></i> Retake 50-Question Exam
+                                </button>
+                                ${passed ? `
+                                    <button onclick="printCertificate()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition">
+                                        <i class="fa-solid fa-print mr-1.5"></i> Print / Save Certificate PDF
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        ${passed ? `
+                            <!-- OFFICIAL CERTIFICATE OF COMPLETION -->
+                            <div class="relative p-6 sm:p-10 rounded-2xl bg-gradient-to-br from-amber-50 via-white to-indigo-50/60 dark:from-slate-900 dark:via-slate-950 dark:to-indigo-950/40 border-4 border-double border-amber-500/80 shadow-xl text-center space-y-5">
+                                <div class="flex flex-col items-center justify-center gap-2">
+                                    <img src="https://i.postimg.cc/vBNRbFBj/Untitled-design-(2).png"
+                                         onerror="this.style.display='none'"
+                                         alt="HornbillMyanmar Academy Logo"
+                                         class="w-16 h-16 object-contain rounded-xl shadow-sm bg-white p-1 border border-amber-300">
+                                    <div class="flex items-center justify-center gap-2 text-amber-600 dark:text-amber-400">
+                                        <i class="fa-solid fa-award text-xl"></i>
+                                        <span class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em]">HornbillMyanmar Academy</span>
+                                        <i class="fa-solid fa-award text-xl"></i>
+                                    </div>
+                                </div>
+
+                                <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                                    Certificate of Completion
+                                </h2>
+
+                                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+                                    This is to proudly certify that
+                                </p>
+
+                                <div class="py-2 border-b-2 border-amber-400/70 max-w-lg mx-auto">
+                                    <div class="text-xl sm:text-3xl font-extrabold text-indigo-700 dark:text-indigo-300 font-serif italic">
+                                        ${studentName}
+                                    </div>
+                                </div>
+
+                                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
+                                    has successfully completed the comprehensive assessment in <strong>OSI 7-Layer &amp; TCP/IP 5-Layer Network Architecture, Protocol Headers, Physical Encoding, and Network Infrastructure</strong> with a verified score of <strong>${quizScore}/${total} (${pct}%)</strong>.
+                                </p>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 items-end text-xs">
+                                    <div class="space-y-1">
+                                        <div class="font-mono font-bold text-slate-800 dark:text-slate-200">${issueDate}</div>
+                                        <div class="border-t border-slate-300 dark:border-slate-700 pt-1 text-slate-500">Date of Issue</div>
+                                    </div>
+                                    <div class="flex flex-col items-center justify-center">
+                                        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-amber-500 to-yellow-600 text-white flex flex-col items-center justify-center shadow-md border-2 border-amber-200">
+                                            <i class="fa-solid fa-shield-halved text-lg"></i>
+                                            <span class="text-[8px] font-bold uppercase tracking-wider mt-0.5">Verified</span>
+                                        </div>
+                                        <span class="text-[10px] font-mono text-slate-400 mt-1.5">${certId}</span>
+                                    </div>
+                                    <div class="space-y-1">
+                                        <div class="font-serif italic font-bold text-base text-slate-900 dark:text-white">Mr. Tin Htoo Zaw</div>
+                                        <div class="border-t border-slate-300 dark:border-slate-700 pt-1 text-slate-500">Lecturer, Hornbill Myanmar Academy</div>
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            const qObj = quizQuestions[currentQuizIdx];
+            const chosen = userAnswers[currentQuizIdx];
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+
+            container.innerHTML = `
+                <div class="space-y-5 animate-fade-in">
+                    <!-- Question Progress Header -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                        <span class="font-bold text-indigo-600 dark:text-indigo-400">Question ${currentQuizIdx + 1} of ${quizQuestions.length}</span>
+                        <span>Answered: <strong>${answeredCount}</strong> / ${quizQuestions.length}</span>
+                    </div>
+
+                    <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-indigo-600 transition-all duration-300" style="width: ${((currentQuizIdx + 1) / quizQuestions.length) * 100}%"></div>
+                    </div>
+
+                    <!-- Question Prompt -->
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                        ${currentQuizIdx + 1}. ${qObj.q}
+                    </h3>
+
+                    <!-- Answer Options -->
+                    <div class="space-y-2.5">
+                        ${qObj.options.map((opt, idx) => {
+                            let btnClass = 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-indigo-400 text-slate-800 dark:text-slate-200';
+                            let iconHtml = `<span class="w-6 h-6 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-xs font-mono font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>`;
+
+                            if (chosen !== null) {
+                                if (idx === qObj.ans) {
+                                    btnClass = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 ring-2 ring-emerald-500/20';
+                                    iconHtml = `<span class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs flex items-center justify-center shrink-0"><i class="fa-solid fa-check"></i></span>`;
+                                } else if (idx === chosen) {
+                                    btnClass = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200';
+                                    iconHtml = `<span class="w-6 h-6 rounded-lg bg-rose-600 text-white text-xs flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></span>`;
+                                } else {
+                                    btnClass = 'border-slate-200 dark:border-slate-800 opacity-55 text-slate-500';
+                                }
+                            }
+
+                            return `
+                                <button onclick="selectQuizOption(${idx})" ${chosen !== null ? 'disabled' : ''}
+                                    class="w-full text-left p-3.5 rounded-xl border-2 transition flex items-center gap-3 ${btnClass}">
+                                    ${iconHtml}
+                                    <span class="text-xs sm:text-sm font-medium">${opt}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Instant Explanation -->
+                    ${chosen !== null ? `
+                        <div class="p-3.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                            <strong class="text-indigo-700 dark:text-indigo-300"><i class="fa-solid fa-circle-info mr-1"></i>Explanation:</strong> ${qObj.exp}
+                        </div>
+                    ` : ''}
+
+                    <!-- Bottom Navigation Controls -->
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-800">
+                        <button onclick="goQuizStep(-1)" ${currentQuizIdx === 0 ? 'disabled' : ''}
+                            class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 text-xs sm:text-sm font-semibold transition">
+                            <i class="fa-solid fa-arrow-left mr-1.5"></i> Previous
+                        </button>
+
+                        <button onclick="quizFinished=true; renderQuiz();"
+                            class="px-3.5 py-2 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-200 text-xs font-bold transition">
+                            Finish &amp; View Certificate
+                        </button>
+
+                        <button onclick="goQuizStep(1)"
+                            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition">
+                            ${currentQuizIdx === quizQuestions.length - 1 ? 'Submit Exam' : 'Next'} <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 5. TAB NAVIGATION, THEME TOGGLE & INITIALIZATION
+        // =========================================================================
+        function switchTab(tabName) {
+            const views = ['explore', 'structures', 'concepts', 'simulator', 'quiz'];
+            views.forEach(v => {
+                const section = document.getElementById(`view-${v}`);
+                const btn = document.getElementById(`tab-${v}`);
+                if (section) {
+                    section.classList.toggle('hidden', v !== tabName);
+                }
+                if (btn) {
+                    if (v === tabName) {
+                        btn.classList.add('bg-white', 'dark:bg-slate-700', 'text-indigo-600', 'dark:text-indigo-300', 'shadow-sm', 'font-semibold');
+                        btn.classList.remove('text-slate-600', 'dark:text-slate-400', 'font-medium');
+                    } else {
+                        btn.classList.remove('bg-white', 'dark:bg-slate-700', 'text-indigo-600', 'dark:text-indigo-300', 'shadow-sm', 'font-semibold');
+                        btn.classList.add('text-slate-600', 'dark:text-slate-400', 'font-medium');
+                    }
+                }
+            });
+
+            if (tabName === 'structures') renderStructuresLab();
+            if (tabName === 'concepts') renderConceptsLab();
+            if (tabName === 'simulator') renderSimulator();
+            if (tabName === 'quiz') renderQuiz();
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('themeToggleDesktop')?.addEventListener('click', toggleTheme);
+            document.getElementById('themeToggleMobile')?.addEventListener('click', toggleTheme);
+
+            renderStacks();
+            renderLearningPanel();
+            renderStructuresLab();
+            renderConceptsLab();
+            renderSimulator();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>
